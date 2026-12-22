@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Category": "Games",
+  "Description": "FC 28 - 3D Football Prototype",
+  "Modules": [
+    {
+      "Name": "FC28",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
