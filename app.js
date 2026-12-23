@@ -21,8 +21,14 @@ function cube(){const faces=[
 [[0,1,0],[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]],[[0,-1,0],[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]];
 let p=[],n=[],ix=[];for(const f of faces){let b=p.length/3;for(let i=1;i<5;i++){p.push(...f[i]);n.push(...f[0]);}ix.push(b,b+1,b+2,b,b+2,b+3);}return mesh(p,n,ix);}
 function sphere(rows=18,cols=24){let p=[],n=[],ix=[];for(let y=0;y<=rows;y++){let v=y/rows,phi=v*Math.PI;for(let x=0;x<=cols;x++){let u=x/cols,theta=u*Math.PI*2;let nx=-Math.cos(theta)*Math.sin(phi),ny=Math.cos(phi),nz=Math.sin(theta)*Math.sin(phi);p.push(nx,ny,nz);n.push(nx,ny,nz);}}for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){let a=y*(cols+1)+x,b=a+cols+1;ix.push(a,b,a+1,b,b+1,a+1);}return mesh(p,n,ix);}
-function cylinder(segments=18){let p=[],n=[],ix=[];for(let y=0;y<2;y++)for(let i=0;i<=segments;i++){let a=i/segments*Math.PI*2,x=Math.cos(a),z=Math.sin(a);p.push(x,y-.5,z);n.push(x,0,z);}for(let i=0;i<segments;i++){let a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2);}return mesh(p,n,ix);}
-const M={cube:cube(),sphere:sphere(22,30),cyl:cylinder(),crowdSphere:sphere(4,5)};
+function cylinder(segments=22){let p=[],n=[],ix=[];for(let y=0;y<2;y++)for(let i=0;i<=segments;i++){let a=i/segments*Math.PI*2,x=Math.cos(a),z=Math.sin(a);p.push(x,y-.5,z);n.push(x,0,z);}for(let i=0;i<segments;i++){let a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2);}return mesh(p,n,ix);}
+function torsoMesh(){
+ const rings=[[-.54,.22,.145],[-.43,.265,.17],[-.19,.255,.158],[.04,.285,.17],[.28,.355,.19],[.46,.34,.175],[.54,.265,.14]],segments=28,p=[],n=[],ix=[];
+ for(let r=0;r<rings.length;r++){const [y,rx,rz]=rings[r];for(let i=0;i<=segments;i++){const a=i/segments*Math.PI*2,c=Math.cos(a),sn=Math.sin(a);p.push(c*rx,y,sn*rz);let nn=norm3([c,.10,sn]);n.push(...nn);}}
+ for(let r=0;r<rings.length-1;r++)for(let i=0;i<segments;i++){const a=r*(segments+1)+i,b=a+segments+1;ix.push(a,b,a+1,b,b+1,a+1);}
+ return mesh(p,n,ix);
+}
+const M={cube:cube(),sphere:sphere(26,36),cyl:cylinder(),torso:torsoMesh(),crowdSphere:sphere(5,7)};
 function mergeInstances(instances){let ps=[],ns=[],ids=[],offset=0;for(const it of instances){const src=M[it.shape],x=it.x,y=it.y,z=it.z,sx=it.sx,sy=it.sy,sz=it.sz,c=Math.cos(it.rot||0),sn=Math.sin(it.rot||0);for(let i=0;i<src.positions.length;i+=3){let px=src.positions[i]*sx,pz=src.positions[i+2]*sz;ps.push(x+c*px+sn*pz,y+src.positions[i+1]*sy,z-sn*px+c*pz);let nx=src.normals[i]/sx,ny=src.normals[i+1]/sy,nz=src.normals[i+2]/sz;let nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;ns.push(c*nx+sn*nz,ny,-sn*nx+c*nz);}for(const id of src.indices)ids.push(offset+id);offset+=src.positions.length/3;}return mesh(ps,ns,ids);}
 function buildCrowdGeometry(){const groups=[[],[],[],[]],palette=[0,1,2,3];let seed=37;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
 const addFan=(x,y,z)=>{let g=Math.floor(rnd()*4),lean=(rnd()-.5)*.10;groups[g].push({shape:"cube",x,y:y-.12,z,sx:.15,sy:.34,sz:.12,rot:lean});groups[g].push({shape:"crowdSphere",x:x+lean*.2,y:y+.13,z,sx:.115,sy:.115,sz:.115,rot:0});};
@@ -85,41 +91,49 @@ function drawPlayer(which,x,y,z,sx,sy,sz,color,rot=0){draw(which,x,y*PLAYER_HEIG
 const C={grass:[.045,.34,.17],stripe:[.065,.405,.21],white:[.88,.94,.87],dark:[.10,.17,.19],stand:[.09,.15,.22],roof:[.035,.08,.13],metal:[.26,.36,.43],crowd1:[.78,.82,.86],crowd2:[.10,.35,.64],crowd3:[.82,.20,.16],crowd4:[.89,.68,.22],blue:[.025,.42,.95],blue2:[.10,.62,1],red:[.90,.12,.10],red2:[1,.34,.25],gk:[.95,.73,.10],skin:[.82,.58,.40],skin2:[.56,.34,.23],skin3:[.93,.72,.56],black:[.03,.04,.05],ball:[.95,.96,.90]};
 // Player geometry is merged into a few meshes to stay light on older Intel Macs.
 const PLAYER_KIT=mergeInstances([
- {shape:"sphere",x:0,y:1.23,z:0,sx:.36,sy:.54,sz:.275},
- {shape:"sphere",x:-.30,y:1.46,z:0,sx:.20,sy:.22,sz:.22},{shape:"sphere",x:.30,y:1.46,z:0,sx:.20,sy:.22,sz:.22},
- {shape:"sphere",x:-.43,y:1.18,z:0,sx:.115,sy:.34,sz:.125},{shape:"sphere",x:.43,y:1.18,z:0,sx:.115,sy:.34,sz:.125},
+ {shape:"torso",x:0,y:1.21,z:0,sx:1,sy:1,sz:1},
+ {shape:"sphere",x:-.315,y:1.48,z:0,sx:.205,sy:.235,sz:.205},{shape:"sphere",x:.315,y:1.48,z:0,sx:.205,sy:.235,sz:.205},
  {shape:"sphere",x:0,y:.77,z:0,sx:.34,sy:.22,sz:.28}
 ]);
 const PLAYER_LEG=mergeInstances([
- {shape:"sphere",x:0,y:-.27,z:0,sx:.135,sy:.37,sz:.145},
- {shape:"sphere",x:0,y:-.62,z:.075,sx:.15,sy:.105,sz:.25}
+ {shape:"sphere",x:0,y:-.25,z:0,sx:.13,sy:.34,sz:.135},
+ {shape:"sphere",x:0,y:-.58,z:.07,sx:.145,sy:.09,sz:.22}
 ]);
-const PLAYER_BOOT=mergeInstances([{shape:"cube",x:0,y:-.69,z:.19,sx:.15,sy:.055,sz:.16},{shape:"sphere",x:0,y:-.68,z:.29,sx:.13,sy:.045,sz:.095}]);
+const PLAYER_BOOT=mergeInstances([{shape:"cube",x:0,y:-.67,z:.18,sx:.15,sy:.055,sz:.17},{shape:"sphere",x:0,y:-.66,z:.29,sx:.13,sy:.045,sz:.095}]);
 const PLAYER_SHORTS=mergeInstances([
  {shape:"sphere",x:0,y:.77,z:0,sx:.325,sy:.205,sz:.275},
  {shape:"sphere",x:-.19,y:.66,z:.015,sx:.15,sy:.18,sz:.245},
  {shape:"sphere",x:.19,y:.66,z:.015,sx:.15,sy:.18,sz:.245}
 ]);
 const PLAYER_TRIM=mergeInstances([
- {shape:"sphere",x:0,y:1.47,z:0,sx:.395,sy:.16,sz:.302},
- {shape:"cube",x:0,y:1.15,z:-.305,sx:.045,sy:.40,sz:.018},
- {shape:"cube",x:0,y:1.61,z:-.13,sx:.14,sy:.045,sz:.04},
- {shape:"cube",x:-.10,y:1.15,z:-.321,sx:.028,sy:.19,sz:.016},{shape:"cube",x:.10,y:1.15,z:-.321,sx:.028,sy:.19,sz:.016}
+ {shape:"sphere",x:0,y:1.48,z:0,sx:.385,sy:.105,sz:.294},
+ {shape:"cube",x:0,y:1.16,z:-.305,sx:.035,sy:.36,sz:.018},
+ {shape:"cube",x:0,y:1.65,z:-.13,sx:.12,sy:.035,sz:.035},
+ {shape:"cube",x:-.10,y:1.16,z:-.321,sx:.022,sy:.17,sz:.016},{shape:"cube",x:.10,y:1.16,z:-.321,sx:.022,sy:.17,sz:.016},
+ {shape:"sphere",x:-.305,y:1.48,z:0,sx:.035,sy:.18,sz:.21},{shape:"sphere",x:.305,y:1.48,z:0,sx:.035,sy:.18,sz:.21}
 ]);
 const PLAYER_SKIN=mergeInstances([
- {shape:"cyl",x:0,y:1.73,z:0,sx:.12,sy:.22,sz:.12},
- {shape:"sphere",x:0,y:2.02,z:0,sx:.265,sy:.29,sz:.26},
- {shape:"sphere",x:-.46,y:.84,z:0,sx:.115,sy:.15,sz:.12},{shape:"sphere",x:.46,y:.84,z:0,sx:.115,sy:.15,sz:.12}
+ {shape:"cyl",x:0,y:1.765,z:0,sx:.115,sy:.19,sz:.115},
+ {shape:"sphere",x:0,y:2.035,z:0,sx:.238,sy:.292,sz:.222},
+ {shape:"sphere",x:-.236,y:2.035,z:0,sx:.055,sy:.085,sz:.065},{shape:"sphere",x:.236,y:2.035,z:0,sx:.055,sy:.085,sz:.065},
+ {shape:"sphere",x:-.45,y:.85,z:0,sx:.09,sy:.10,sz:.09},{shape:"sphere",x:.45,y:.85,z:0,sx:.09,sy:.10,sz:.09}
 ]);
 const PLAYER_DARK=mergeInstances([
- {shape:"sphere",x:0,y:2.19,z:-.025,sx:.27,sy:.15,sz:.27},
+ {shape:"sphere",x:0,y:2.205,z:-.025,sx:.245,sy:.145,sz:.235},
  {shape:"sphere",x:-.12,y:.42,z:0,sx:.025,sy:.035,sz:.025},{shape:"sphere",x:.12,y:.42,z:0,sx:.025,sy:.035,sz:.025}
 ]);
-const PLAYER_FACE=mergeInstances([
- {shape:"sphere",x:-.09,y:2.055,z:.247,sx:.026,sy:.029,sz:.014},{shape:"sphere",x:.09,y:2.055,z:.247,sx:.026,sy:.029,sz:.014},
- {shape:"cube",x:-.09,y:2.115,z:.246,sx:.044,sy:.018,sz:.018},{shape:"cube",x:.09,y:2.115,z:.246,sx:.044,sy:.018,sz:.018},
- {shape:"sphere",x:0,y:1.995,z:.265,sx:.035,sy:.05,sz:.035},
- {shape:"cube",x:0,y:1.925,z:.25,sx:.055,sy:.012,sz:.012}
+const PLAYER_FACE_WHITE=mergeInstances([
+ {shape:"sphere",x:-.091,y:2.075,z:.226,sx:.048,sy:.034,sz:.024},{shape:"sphere",x:.091,y:2.075,z:.226,sx:.048,sy:.034,sz:.024}
+]);
+const PLAYER_FACE_DARK=mergeInstances([
+ {shape:"sphere",x:-.083,y:2.073,z:.251,sx:.019,sy:.023,sz:.013},{shape:"sphere",x:.099,y:2.073,z:.251,sx:.019,sy:.023,sz:.013},
+ {shape:"sphere",x:-.092,y:2.125,z:.228,sx:.052,sy:.014,sz:.018},{shape:"sphere",x:.092,y:2.125,z:.228,sx:.052,sy:.014,sz:.018},
+ {shape:"cube",x:0,y:1.928,z:.232,sx:.052,sy:.010,sz:.012}
+]);
+const PLAYER_FACE_SKIN=mergeInstances([{shape:"sphere",x:0,y:2.005,z:.253,sx:.028,sy:.044,sz:.031}]);
+const PLAYER_BADGE=mergeInstances([
+ {shape:"cube",x:0,y:1.47,z:.198,sx:.075,sy:.095,sz:.012},
+ {shape:"sphere",x:0,y:1.49,z:.214,sx:.026,sy:.034,sz:.010}
 ]);
 const NUMBER_SEGMENTS={0:[1,1,1,1,1,1,0],1:[0,1,1,0,0,0,0],2:[1,1,0,1,1,0,1],3:[1,1,1,1,0,0,1],4:[0,1,1,0,0,1,1],5:[1,0,1,1,0,1,1],6:[1,0,1,1,1,1,1],7:[1,1,1,0,0,0,0],8:[1,1,1,1,1,1,1],9:[1,1,1,1,0,1,1]};
 const playerNumberMeshes=new Map();
@@ -175,30 +189,45 @@ function player(p,t){
   if(p.user){drawPlayer("cyl",px,bodyY+.75,pz,.10,.045,.10,[1,.82,.22]);}
   return;
  }
- // Kit, shorts, socks and boots are distinct pieces; proportions vary slightly per player.
+ // Anatomical player build: shaped torso, separate legs, knees, forearms, hands and boots.
  drawLocalMesh(PLAYER_SHORTS,p.x,poseBob,p.z,p.dir,kit.shorts);
- drawLocalMesh(PLAYER_LEG,p.x-.17*scale*width,poseBob+.88*scale,p.z+step,p.dir,kit.socks);
- drawLocalMesh(PLAYER_LEG,p.x+.17*scale*width,poseBob+.88*scale,p.z-step,p.dir,kit.socks);
- drawLocalMesh(PLAYER_BOOT,p.x-.17*scale*width,poseBob+.88*scale,p.z+step,p.dir,C.black);
- drawLocalMesh(PLAYER_BOOT,p.x+.17*scale*width,poseBob+.88*scale,p.z-step,p.dir,C.black);
+ const forwardX=Math.sin(p.dir),forwardZ=Math.cos(p.dir),sideX=Math.cos(p.dir),sideZ=-Math.sin(p.dir);
+ const strideA=Math.sin(phase)*run*.34,strideB=-strideA;
+ const liftA=Math.max(0,Math.cos(phase))*run*.19,liftB=Math.max(0,-Math.cos(phase))*run*.19;
+ for(const leg of [{side:-1,stride:strideA,lift:liftA},{side:1,stride:strideB,lift:liftB}]){
+  const lx=p.x+sideX*leg.side*.17*scale*width, lz=p.z+forwardZ*leg.stride+forwardX*leg.stride*.0;
+  drawPlayer("sphere",lx,poseBob+.57*scale+leg.lift*.48,lz-forwardZ*.015,.145*scale*width,.245*scale,.15*scale,kit.shorts,p.dir);
+  drawPlayer("sphere",lx,poseBob+.285*scale+leg.lift,lz+forwardZ*.07,.105*scale,.255*scale,.115*scale,kit.socks,p.dir);
+  drawPlayer("sphere",lx,poseBob+.17*scale+leg.lift,lz+forwardZ*.15,.12*scale,.065*scale,.17*scale,C.black,p.dir);
+  drawPlayer("cube",lx,poseBob+.145*scale+leg.lift,lz+forwardZ*.22,.12*scale,.025*scale,.045*scale,trim,p.dir);
+  drawPlayer("sphere",lx,poseBob+.39*scale+leg.lift*.65,lz+forwardZ*.08,.112*scale,.105*scale,.12*scale,skin,p.dir);
+ }
  drawLocalMesh(PLAYER_KIT,p.x,poseBob,p.z,p.dir,team);
  drawLocalMesh(PLAYER_TRIM,p.x,poseBob,p.z,p.dir,trim);
  drawLocalMesh(getPlayerNumberMesh(p.number),p.x,poseBob,p.z,p.dir,kit.number||trim);
  drawLocalMesh(PLAYER_SKIN,p.x,poseBob,p.z+sway*.12,p.dir,skin);
  drawLocalMesh(PLAYER_DARK,p.x,poseBob,p.z+sway*.22,p.dir,p.hairColor||C.black);
- drawLocalMesh(PLAYER_FACE,p.x,poseBob,p.z,p.dir,[.025,.025,.028]);
- // Distinct hair silhouettes: textured curls, a short crest, longer back hair or a close cut.
- if(p.hairStyle===1){for(let h=0;h<5;h++){const hx=(h-2)*.085;drawPlayer("sphere",p.x+hx,poseBob+2.35*scale,p.z,.075,.09,.075,p.hairColor||C.black);}}
- else if(p.hairStyle===2){drawPlayer("cube",p.x,poseBob+2.39*scale,p.z-.01,.095,.15,.22,p.hairColor||C.black,p.dir);}
- else if(p.hairStyle===3){drawPlayer("sphere",p.x,poseBob+2.18*scale,p.z-.20,.15,.20,.14,p.hairColor||C.black);drawPlayer("sphere",p.x,poseBob+2.33*scale,p.z,.22,.10,.24,p.hairColor||C.black);}
- else if(p.hairStyle===4){drawPlayer("sphere",p.x,poseBob+2.22*scale,p.z,.245,.09,.245,p.hairColor||C.black);}
- // Animated arms: sprint counter-swing, jump reach, celebration and foul recovery.
+ drawLocalMesh(PLAYER_FACE_WHITE,p.x,poseBob,p.z,p.dir,[.94,.97,1]);
+ drawLocalMesh(PLAYER_FACE_DARK,p.x,poseBob,p.z,p.dir,[.045,.025,.018]);
+ drawLocalMesh(PLAYER_FACE_SKIN,p.x,poseBob,p.z,p.dir,skin);
+ drawLocalMesh(PLAYER_BADGE,p.x,poseBob,p.z,p.dir,trim);
+ // Individual grooming: hairline, curls, short crop, longer back hair and facial hair.
+ if(p.hairStyle===1){for(let h=0;h<7;h++){const hx=(h-3)*.07;drawPlayer("sphere",p.x+hx,poseBob+2.34*scale,p.z,.064,.075,.075,p.hairColor||C.black);}}
+ else if(p.hairStyle===2){drawPlayer("cube",p.x,poseBob+2.39*scale,p.z-.01,.12,.12,.20,p.hairColor||C.black,p.dir);}
+ else if(p.hairStyle===3){drawPlayer("sphere",p.x,poseBob+2.17*scale,p.z-.19,.16,.19,.15,p.hairColor||C.black);drawPlayer("sphere",p.x,poseBob+2.34*scale,p.z,.23,.09,.24,p.hairColor||C.black);}
+ else if(p.hairStyle===4){drawPlayer("sphere",p.x,poseBob+2.24*scale,p.z,.24,.085,.24,p.hairColor||C.black);}
+ if(p.beardStyle){drawPlayer("sphere",p.x,poseBob+1.91*scale,p.z+forwardZ*.205,.15,.085,.045,p.beardColor||p.hairColor||C.black,p.dir);if(p.beardStyle>1){drawPlayer("sphere",p.x-sideX*.16,poseBob+1.98*scale,p.z+forwardZ*.13,.06,.10,.06,p.beardColor||p.hairColor||C.black,p.dir);drawPlayer("sphere",p.x+sideX*.16,poseBob+1.98*scale,p.z+forwardZ*.13,.06,.10,.06,p.beardColor||p.hairColor||C.black,p.dir);}}
+ // Animated upper arms, forearms and hands counter-swing with each stride.
  for(const side of [-1,1]){
-  const swing=action==="jump"?0:celebrating?0:Math.sin(phase+side*.8)*run*.34;
-  const lift=celebrating?.60:action==="jump"?.88:action==="foul"?-.16:action==="slide"?-.08:0;
-  const shoulderX=p.x+side*(.36*scale*width+(celebrating?.07:0));
-  drawPlayer("sphere",shoulderX,poseBob+1.33*scale+lift*.28,p.z+swing*.55,.135*scale*width,.245*scale,.145*scale,team,p.dir);
-  drawPlayer("sphere",p.x+side*(.43*scale*width+(celebrating?.12:0)),poseBob+1.06*scale+lift,p.z+swing*1.25,.092*scale,.235*scale,.10*scale,skin,p.dir);
+  const swing=action==="jump"?0:celebrating?0:Math.sin(phase+side*2.35)*run*.30;
+  const lift=celebrating?.62:action==="jump"?1.00:0;
+  const upperX=p.x+sideX*side*(.36*scale*width+(celebrating?.06:0))+forwardX*swing*.20;
+  const upperZ=p.z+sideZ*side*(.36*scale*width+(celebrating?.06:0))+forwardZ*swing*.20;
+  const elbowY=poseBob+1.20*scale+lift*.42;
+  const handY=poseBob+.96*scale+lift;
+  drawPlayer("sphere",upperX,poseBob+1.39*scale+lift*.25,upperZ,.125*scale*width,.205*scale,.13*scale,team,p.dir);
+  drawPlayer("sphere",p.x+sideX*side*.43*scale*width+forwardX*swing*.65,elbowY,p.z+sideZ*side*.43*scale*width+forwardZ*swing*.65,.084*scale,.19*scale,.085*scale,skin,p.dir);
+  drawPlayer("sphere",p.x+sideX*side*.45*scale*width+forwardX*swing,handY,p.z+sideZ*side*.45*scale*width+forwardZ*swing,.073*scale,.105*scale,.078*scale,skin,p.dir);
  }
  if(action==="slide"){drawPlayer("sphere",p.x+.48,poseBob+.28,p.z+.22,.36,.13,.56,kit.socks,p.dir);}
  if(p.captain){drawPlayer("cube",p.x-.405,poseBob+1.39,p.z,.045,.115,.16,[1,.79,.12],p.dir);}
@@ -240,10 +269,10 @@ function makeTeam(team){
    role,position:meta[1],name:meta[0],number:meta[6]||[3,4,5,2,8,6,10,11,7,9][i],overall:meta[2],pace:meta[3],shooting:meta[4],passing:meta[5],
    homeX:v[0],homeZ:z,heightScale:.94+((i*7+team*3)%7)*.018,skinTone:(i*3+team)%5,
    hairColor:[[.045,.032,.025],[.12,.065,.028],[.025,.022,.02],[.23,.12,.045],[.075,.075,.075]][(i+team*2)%5],
-   hairStyle:(i*2+team)%5,bodyWidth:.94+((i*3+team)%5)*.035,captain:i===6,anim:0};
+   hairStyle:(i*2+team)%5,beardStyle:(i+team)%4,beardColor:[[.045,.032,.025],[.12,.065,.028],[.025,.022,.02],[.23,.12,.045]][(i+team*2)%4],bodyWidth:.94+((i*3+team)%5)*.035,captain:i===6,anim:0};
  });
  const keeper=roster[0];
- arr.push({x:0,z:team===0?-41.2:41.2,team,dir:team===0?0:Math.PI,gk:true,role:"GK",position:"TW",name:keeper[0],number:keeper[6]||1,overall:keeper[2],pace:keeper[3],shooting:keeper[4],passing:keeper[5],homeX:0,homeZ:team===0?-41.2:41.2,phase:13+team,heightScale:1.02,skinTone:(team+1)%5,hairColor:[.04,.03,.02],hairStyle:team+1,bodyWidth:1.02,anim:0});
+ arr.push({x:0,z:team===0?-41.2:41.2,team,dir:team===0?0:Math.PI,gk:true,role:"GK",position:"TW",name:keeper[0],number:keeper[6]||1,overall:keeper[2],pace:keeper[3],shooting:keeper[4],passing:keeper[5],homeX:0,homeZ:team===0?-41.2:41.2,phase:13+team,heightScale:1.02,skinTone:(team+1)%5,hairColor:[.04,.03,.02],hairStyle:team+1,beardStyle:(team+1)%3,beardColor:[.04,.03,.02],bodyWidth:1.02,anim:0});
  return arr;
 }
 let blue=makeTeam(0),red=makeTeam(1),user=blue.find(p=>p.user);
@@ -514,19 +543,28 @@ function update(dt){
  if(Math.abs(ball.z)>42.1){const defending=ball.z>0?1:0,attacking=1-defending,award=lastTouchTeam===defending?attacking:defending;const restart=award===attacking?"corner":"goalkick";const sx=Math.sign(ball.x||1);startSetPiece(restart,restart==="corner"?sx*24.3:0,restart==="corner"?Math.sign(ball.z)*40.8:Math.sign(ball.z)*35.8,award,"OUT");return;}
 }
 
+let cameraMode="broadcast",cameraState={eye:[-64,29,-16],target:[0,1,0]},lastCameraTime=0;
+const cameraNames={broadcast:"TV-KAMERA",player:"PRO-KAMERA",wide:"WEITWINKEL"};
+function cycleCamera(){cameraMode=cameraMode==="broadcast"?"player":cameraMode==="player"?"wide":"broadcast";const b=document.getElementById("camera-cycle");if(b)b.innerHTML=`◉ <span>${cameraNames[cameraMode]}</span>`;showToast(cameraNames[cameraMode]);}
 let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(render);return;}lastRender=t;const sceneTime=t*.001;let w=canvas.clientWidth,h=canvas.clientHeight;const pixelRatio=Math.min(window.devicePixelRatio||1,(window.innerWidth||1200)<700?1.55:2.0);if(canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio)){canvas.width=Math.floor(w*pixelRatio);canvas.height=Math.floor(h*pixelRatio);}gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const portrait=canvas.width<canvas.height;
- const aspect=canvas.width/canvas.height;
- const eye=portrait?[0,110,-75]:[-78,50,0],target=[0,0,0];
- const landscapeFov=aspect<1.9?Math.PI/3.5:Math.PI/4.18;
- view=lookAt(eye,target,[0,1,0]);gl.uniform3f(loc.eye,eye[0],eye[1],eye[2]);gl.uniform1f(loc.time,sceneTime);proj=perspective(portrait?Math.PI/2.20:landscapeFov,aspect,.1,260);viewProj=matMul(proj,view);stadium();field();for(const p of blue){if(currentMode!=="penalty"||p.user)player(p,sceneTime);}for(const p of red){if(currentMode!=="penalty"||p.gk)player(p,sceneTime); }
+ const aspect=canvas.width/canvas.height,ballWorldX=ball.x*WORLD_X,ballWorldZ=ball.z*WORLD_Z;
+ let eye,target,fov;
+ if(cameraMode==="player"&&user){const fx=Math.sin(user.dir),fz=Math.cos(user.dir),px=user.x*WORLD_X,pz=user.z*WORLD_Z;eye=[px-fx*8.5+Math.cos(user.dir)*2.1,5.8,pz-fz*8.5-Math.sin(user.dir)*2.1];target=[px+fx*4.5,1.35,pz+fz*4.5];fov=portrait?Math.PI/2.45:Math.PI/2.95;}
+ else if(cameraMode==="wide"){eye=portrait?[-92,92,ballWorldZ-18]:[-91,72,ballWorldZ-12];target=[ballWorldX*.08,0,ballWorldZ+2];fov=portrait?Math.PI/2.75:Math.PI/3.25;}
+ else if(portrait){eye=[-78,55,ballWorldZ-17];target=[ballWorldX*.08,0,ballWorldZ+3];fov=Math.PI/2.65;}
+ else {const pressure=clamp((Math.abs(ballWorldZ)-22)/28,0,1);const drift=clamp(ball.vz*WORLD_Z*.22,-4,4);eye=[-64+pressure*5,27-pressure*2.8,ballWorldZ-15-drift];target=[ballWorldX*.16,1.1,ballWorldZ+4+clamp(ball.vz*WORLD_Z*.12,-2,2)];fov=aspect<1.55?Math.PI/2.75:Math.PI/3.95;}
+ const cameraDt=lastCameraTime?Math.min(.12,(t-lastCameraTime)/1000):.033;lastCameraTime=t;const smooth=1-Math.exp(-cameraDt*(cameraMode==="player"?6.2:3.4));
+ for(let i=0;i<3;i++){cameraState.eye[i]+=(eye[i]-cameraState.eye[i])*smooth;cameraState.target[i]+=(target[i]-cameraState.target[i])*smooth;}
+ eye=cameraState.eye;target=cameraState.target;
+ view=lookAt(eye,target,[0,1,0]);gl.uniform3f(loc.eye,eye[0],eye[1],eye[2]);gl.uniform1f(loc.time,sceneTime);proj=perspective(fov,aspect,.1,300);viewProj=matMul(proj,view);stadium();field();for(const p of blue){if(currentMode!=="penalty"||p.user)player(p,sceneTime);}for(const p of red){if(currentMode!=="penalty"||p.gk)player(p,sceneTime); }
  draw("sphere",ball.x,ball.y,ball.z,BALL_RADIUS,BALL_RADIUS,BALL_RADIUS,C.ball);
  draw("sphere",ball.x-.052,ball.y+.025,ball.z+.055,.026,.026,.026,C.black);draw("sphere",ball.x+.052,ball.y+.025,ball.z-.055,.026,.026,.026,C.black);draw("sphere",ball.x+.015,ball.y-.045,ball.z+.075,.022,.022,.022,C.black);draw("sphere",ball.x-.075,ball.y-.015,ball.z-.04,.022,.022,.022,C.black);
  document.getElementById("clock").textContent=currentMode==="training"?"TRAINING":currentMode==="skills"?`SKILLS ${String(Math.floor(time/60)).padStart(2,"0")}:${String(Math.floor(time%60)).padStart(2,"0")}`:currentMode==="penalty"?`${Math.min(penaltyAttempts+1,5)}/5`:String(Math.floor(time/60)).padStart(2,"0")+":"+String(Math.floor(time%60)).padStart(2,"0");updateRadar();
  requestAnimationFrame(render);}
 let last=performance.now();function loop(now){let dt=Math.min(.04,(now-last)/1000);last=now;update(dt);requestAnimationFrame(loop);} 
-window.addEventListener("keydown",e=>{let k=e.key.toLowerCase();if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();if(k==="escape"){togglePause();return;}if(menuOpen||ended)return;if(k===" "&&!e.repeat)kick(8,2.5);if(k==="f"&&!e.repeat)kick(23,5);if(k==="e"&&!e.repeat)tackle();if(k==="j"&&!e.repeat)jumpPlayer();keys[k]=true;});
+window.addEventListener("keydown",e=>{let k=e.key.toLowerCase();if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();if(k==="escape"){togglePause();return;}if(k==="c"&&!e.repeat){cycleCamera();return;}if(menuOpen||ended)return;if(k===" "&&!e.repeat)kick(8,2.5);if(k==="f"&&!e.repeat)kick(23,5);if(k==="e"&&!e.repeat)tackle();if(k==="j"&&!e.repeat)jumpPlayer();keys[k]=true;});
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
-document.getElementById("pass").onclick=()=>kick(8,2.5);document.getElementById("shoot").onclick=()=>kick(23,5);document.getElementById("pause").onclick=togglePause;
+document.getElementById("pass").onclick=()=>kick(8,2.5);document.getElementById("shoot").onclick=()=>kick(23,5);document.getElementById("pause").onclick=togglePause;const cameraButton=document.getElementById("camera-cycle");if(cameraButton)cameraButton.onclick=cycleCamera;
 document.getElementById("take-setpiece").addEventListener("click",()=>takeSetPiece("shoot"));
 // Mobile controls: a virtual analogue stick plus context-sensitive action buttons.
 const joystick=document.getElementById("joystick"),joystickKnob=document.getElementById("joystick-knob");

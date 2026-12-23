@@ -57,3 +57,11 @@
 #touch-buttons{grid-template-rows:repeat(3,clamp(40px,7vw,52px))}
 #touch-buttons .touch-jump{background:linear-gradient(180deg,#387b91,#173e51);border-color:#8ad9ee}
 @media(max-width:620px){#setpiece-panel{bottom:calc(12px + clamp(100px,29vw,126px));width:min(88%,300px);padding:10px 12px}.setpiece-kicker{font-size:6px}.setpiece-title{font-size:19px}.setpiece-copy{font-size:7px;margin:4px 0 7px}#take-setpiece{padding:7px 10px;font-size:8px}}
+
+
+/* FC 28 REALISM UPDATE — match-camera controls and sharper game presentation */
+#camera-cycle{border-color:#5d9bb8;background:linear-gradient(180deg,#15364b,#091a29);color:#d8f4ff}
+#camera-cycle:hover{border-color:#9be5ff;box-shadow:0 0 18px #42caff35}
+#frame{isolation:isolate}
+#gl{filter:contrast(1.055) saturate(1.10);}
+@media(max-width:620px){#camera-cycle{padding:8px 8px;font-size:8px}#camera-cycle span{display:none}}
