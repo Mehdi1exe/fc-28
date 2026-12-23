@@ -1,4 +1,4 @@
-const CACHE_NAME = "fc28-ultimate-v0.5.0";
+const CACHE_NAME = "fc28-ultimate-v0.6.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,7 +9,12 @@ const APP_SHELL = [
   "./icons/fc28.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png"
+  "./icons/icon-maskable-512.png",
+  "./textures/stadium-grass.jpg",
+  "./textures/kit-knit.jpg",
+  "./textures/skin-microdetail.jpg",
+  "./textures/stadium-seats.jpg",
+  "./textures/football-leather.jpg"
 ];
 
 self.addEventListener("install", event => {

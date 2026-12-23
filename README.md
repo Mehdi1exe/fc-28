@@ -21,3 +21,10 @@ Fan-made WebGL football prototype. Not affiliated with EA SPORTS.
 
 ## Hinweis zur Grafik
 Die Spielermodelle sind prozedural erzeugte WebGL-Meshes. Sie sind deutlich detaillierter und anatomischer als einfache Kugelfiguren, aber keine fotorealistischen 3D-Scans oder EA-FC-Spielermodelle. Für fotorealistische Menschen wären externe, lizenzierte, rigged 3D-Charaktermodelle und passende Animationsdateien erforderlich.
+
+
+## Material- und Grafikpaket 0.6
+
+Das Update enthält fünf lokal gespeicherte, tatsächlich im WebGL-Shader verwendete Materialkarten: hochauflösende Rasenstruktur, Trikot-Gewebe, dezente Haut-Mikrostruktur, Stadion-Sitzmaterial und Ballleder. Die Dateien werden vom Service Worker mit in den Offline-Cache aufgenommen. Es werden keine externen CDN-Assets benötigt.
+
+Für die Texturen wurde ein triplanares Mapping eingesetzt, damit auch die prozeduralen 3D-Meshes ohne zusätzliche UV-Daten sichtbare Oberflächenstruktur erhalten.

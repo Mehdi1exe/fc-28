@@ -2,7 +2,7 @@
   "id": "./",
   "name": "FC 28 ULTIMATE – 3D Football",
   "short_name": "FC 28",
-  "description": "Eigenständiger 3D-Fußball-Prototyp mit detaillierteren 3D-Spielern, dynamischen TV-Kameras, Fouls, Standards und maßstäblichem 68 x 105m Spielfeld.",
+  "description": "Eigenständiger 3D-Fußball-Prototyp mit detaillierteren texturierten 3D-Spielern, dynamischen TV-Kameras, Fouls, Standards, Materialdetails und maßstäblichem 68 x 105m Spielfeld.",
   "lang": "de-DE",
   "start_url": "./",
   "scope": "./",

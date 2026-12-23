@@ -4,13 +4,94 @@ const canvas=document.getElementById("gl"), overlay=document.getElementById("ove
 const gl=canvas.getContext("webgl",{antialias:true,alpha:false,powerPreference:"high-performance"});
 if(!gl){overlay.style.display="grid";overlay.querySelector(".overlay-title").textContent="WEBGL NICHT VERFÜGBAR";overlay.querySelector(".overlay-sub").textContent="BITTE EINEN BROWSER MIT WEBGL NUTZEN";return;}
 const vs=`attribute vec3 aPos; attribute vec3 aNorm; uniform mat4 uMVP; uniform mat4 uModel; uniform vec3 uScale; uniform float uRotation; varying vec3 vNorm; varying vec3 vWorld; varying vec3 vObj; void main(){vec4 world=uModel*vec4(aPos,1.0);gl_Position=uMVP*vec4(aPos,1.0);float c=cos(uRotation),s=sin(uRotation);vec3 n=aNorm/uScale;vNorm=normalize(vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z));vWorld=world.xyz;vObj=aPos;}`;
-const fs=`precision mediump float; uniform vec4 uColor; uniform vec3 uLight; uniform vec3 uEye; uniform float uTime; varying vec3 vNorm; varying vec3 vWorld; varying vec3 vObj; void main(){vec3 N=normalize(vNorm);vec3 L=normalize(uLight);vec3 V=normalize(uEye-vWorld);vec3 H=normalize(L+V);float ndl=max(dot(N,L),0.0);float wrap=max((dot(N,L)+0.22)/1.22,0.0);float roughSpec=pow(max(dot(N,H),0.0),mix(18.0,54.0,ndl))*0.22;float fres=pow(1.0-max(dot(N,V),0.0),3.0);vec3 base=uColor.rgb;bool turf=base.g>base.r*1.55&&base.g>base.b*1.25;if(turf){float broad=sin(vWorld.x*0.21+sin(vWorld.z*.12))*0.024;float grain=sin(vWorld.x*4.9+sin(vWorld.z*2.1))*sin(vWorld.z*5.2)*0.017;float micro=sin(vWorld.x*31.0+vWorld.z*17.0)*sin(vWorld.z*29.0)*0.006;float mow=0.976+0.024*sin((vWorld.x+26.0)*0.785);base*=1.0+broad+grain+micro;base*=mow;}vec3 hemi=mix(vec3(.10,.15,.20),vec3(.39,.48,.48),max(N.y,0.0));vec3 lit=base*(hemi+wrap*.66)+vec3(roughSpec)+base*fres*.13;float brightness=dot(base,vec3(.2126,.7152,.0722));float glow=smoothstep(.78,.99,brightness);lit+=base*glow*.34;if(!turf){lit+=base*(.018+.012*sin(uTime*1.6+vWorld.x*.1));}float fog=smoothstep(86.0,155.0,length(uEye-vWorld));vec3 fogColor=vec3(.018,.048,.077);vec3 color=mix(lit,fogColor,fog);color=pow(max(color,vec3(0.0)),vec3(.90));gl_FragColor=vec4(color,uColor.a);}`;
+const fs=`precision mediump float;
+uniform vec4 uColor; uniform vec3 uLight; uniform vec3 uEye; uniform float uTime; uniform float uMaterial;
+uniform sampler2D uGrassTex; uniform sampler2D uFabricTex; uniform sampler2D uSkinTex; uniform sampler2D uStadiumTex; uniform sampler2D uBallTex;
+varying vec3 vNorm; varying vec3 vWorld; varying vec3 vObj;
+void main(){
+ vec3 N=normalize(vNorm),L=normalize(uLight),V=normalize(uEye-vWorld),H=normalize(L+V);
+ float ndl=max(dot(N,L),0.0),wrap=max((dot(N,L)+0.22)/1.22,0.0);
+ float roughSpec=pow(max(dot(N,H),0.0),mix(18.0,54.0,ndl))*0.22;
+ float fres=pow(1.0-max(dot(N,V),0.0),3.0); vec3 base=uColor.rgb;
+ bool turf=uMaterial>0.5&&uMaterial<1.5;
+ if(turf){
+  vec3 turfTex=texture2D(uGrassTex,vWorld.xz*.15).rgb;
+  float grassValue=dot(turfTex,vec3(.30,.58,.12));
+  float broad=sin(vWorld.x*0.21+sin(vWorld.z*.12))*0.024;
+  float grain=sin(vWorld.x*4.9+sin(vWorld.z*2.1))*sin(vWorld.z*5.2)*0.017;
+  float micro=sin(vWorld.x*31.0+vWorld.z*17.0)*sin(vWorld.z*29.0)*0.006;
+  float mow=0.976+0.024*sin((vWorld.x+26.0)*0.785);
+  base*=mix(.78,1.30,grassValue*1.65)*mow*(1.0+broad+grain+micro);
+  base+=vec3(.012,.025,.008)*(grassValue-.25);
+ }
+ vec3 tri=pow(abs(N),vec3(3.0)); tri/=max(tri.x+tri.y+tri.z,.0001);
+ if(uMaterial>1.5&&uMaterial<2.5){
+  vec3 fX=texture2D(uFabricTex,vWorld.zy*5.3).rgb;
+  vec3 fY=texture2D(uFabricTex,vWorld.xz*5.3).rgb;
+  vec3 fZ=texture2D(uFabricTex,vWorld.xy*5.3).rgb;
+  vec3 fabric=fX*tri.x+fY*tri.y+fZ*tri.z;
+  float weave=dot(fabric,vec3(.30,.59,.11));
+  base*=.88+weave*.24;
+  base+=(fabric-vec3(.48))*.028;
+ }
+ if(uMaterial>2.5&&uMaterial<3.5){
+  vec3 sX=texture2D(uSkinTex,vWorld.zy*3.8).rgb;
+  vec3 sY=texture2D(uSkinTex,vWorld.xz*3.8).rgb;
+  vec3 sZ=texture2D(uSkinTex,vWorld.xy*3.8).rgb;
+  vec3 pores=sX*tri.x+sY*tri.y+sZ*tri.z;
+  float poreValue=dot(pores,vec3(.30,.48,.22));
+  base*=.94+poreValue*.12;
+  base+=(pores-vec3(.52))*.025;
+ }
+ if(uMaterial>3.5&&uMaterial<4.5){
+  vec3 stX=texture2D(uStadiumTex,vWorld.zy*.34).rgb;
+  vec3 stY=texture2D(uStadiumTex,vWorld.xz*.34).rgb;
+  vec3 stZ=texture2D(uStadiumTex,vWorld.xy*.34).rgb;
+  vec3 seat=stX*tri.x+stY*tri.y+stZ*tri.z;
+  base*=.56+seat*.78;
+ }
+ if(uMaterial>4.5){
+  vec3 bX=texture2D(uBallTex,vObj.zy*2.3).rgb;
+  vec3 bY=texture2D(uBallTex,vObj.xz*2.3).rgb;
+  vec3 bZ=texture2D(uBallTex,vObj.xy*2.3).rgb;
+  vec3 leather=bX*tri.x+bY*tri.y+bZ*tri.z;
+  base=mix(base,leather,.78);
+ }
+ vec3 hemi=mix(vec3(.10,.15,.20),vec3(.39,.48,.48),max(N.y,0.0));
+ vec3 lit=base*(hemi+wrap*.66)+vec3(roughSpec)+base*fres*.13;
+ float brightness=dot(base,vec3(.2126,.7152,.0722));
+ float glow=smoothstep(.78,.99,brightness);lit+=base*glow*.34;
+ if(!turf){lit+=base*(.018+.012*sin(uTime*1.6+vWorld.x*.1));}
+ float fog=smoothstep(86.0,155.0,length(uEye-vWorld));
+ vec3 fogColor=vec3(.018,.048,.077);vec3 color=mix(lit,fogColor,fog);
+ color=pow(max(color,vec3(0.0)),vec3(.90));gl_FragColor=vec4(color,uColor.a);
+}`;
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
 const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
 if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
 gl.useProgram(prog);
-const loc={pos:gl.getAttribLocation(prog,"aPos"),norm:gl.getAttribLocation(prog,"aNorm"),mvp:gl.getUniformLocation(prog,"uMVP"),model:gl.getUniformLocation(prog,"uModel"),color:gl.getUniformLocation(prog,"uColor"),light:gl.getUniformLocation(prog,"uLight"),scale:gl.getUniformLocation(prog,"uScale"),rotation:gl.getUniformLocation(prog,"uRotation"),eye:gl.getUniformLocation(prog,"uEye"),time:gl.getUniformLocation(prog,"uTime")};
+const loc={pos:gl.getAttribLocation(prog,"aPos"),norm:gl.getAttribLocation(prog,"aNorm"),mvp:gl.getUniformLocation(prog,"uMVP"),model:gl.getUniformLocation(prog,"uModel"),color:gl.getUniformLocation(prog,"uColor"),light:gl.getUniformLocation(prog,"uLight"),scale:gl.getUniformLocation(prog,"uScale"),rotation:gl.getUniformLocation(prog,"uRotation"),eye:gl.getUniformLocation(prog,"uEye"),time:gl.getUniformLocation(prog,"uTime"),material:gl.getUniformLocation(prog,"uMaterial"),grassTex:gl.getUniformLocation(prog,"uGrassTex"),fabricTex:gl.getUniformLocation(prog,"uFabricTex"),skinTex:gl.getUniformLocation(prog,"uSkinTex"),stadiumTex:gl.getUniformLocation(prog,"uStadiumTex"),ballTex:gl.getUniformLocation(prog,"uBallTex")};
 gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(.025,.075,.09,1);gl.uniform3f(loc.light,-.42,1,.34);
+// Local material maps are bundled with the PWA and cached for offline play.
+function loadMaterialTexture(unit,url,fallback){
+ const texture=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,texture);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array(fallback));
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ if(typeof Image!=="undefined"){
+  const image=new Image();image.onload=()=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,image);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);};
+  image.onerror=()=>console.warn("FC 28 texture fallback:",url);image.src=url;
+ }
+ return texture;
+}
+const materialTextures=[
+ loadMaterialTexture(0,"./textures/stadium-grass.jpg",[30,91,39]),
+ loadMaterialTexture(1,"./textures/kit-knit.jpg",[128,132,142]),
+ loadMaterialTexture(2,"./textures/skin-microdetail.jpg",[190,132,100]),
+ loadMaterialTexture(3,"./textures/stadium-seats.jpg",[25,52,72]),
+ loadMaterialTexture(4,"./textures/football-leather.jpg",[232,234,225])
+];
+gl.uniform1i(loc.grassTex,0);gl.uniform1i(loc.fabricTex,1);gl.uniform1i(loc.skinTex,2);gl.uniform1i(loc.stadiumTex,3);gl.uniform1i(loc.ballTex,4);
 // Standard full-size football pitch: 68m x 105m. Gameplay coordinates map to these dimensions.
 const WORLD_X=68/52,WORLD_Z=105/84,PLAYER_HEIGHT_SCALE=.82,BALL_RADIUS=.12;
 
@@ -83,11 +164,11 @@ function perspective(fovy,aspect,near,far){let f=1/Math.tan(fovy/2),nf=1/(near-f
 function norm3(a){let l=Math.hypot(...a)||1;return a.map(v=>v/l);}
 function lookAt(eye,center,up){let z=norm3([eye[0]-center[0],eye[1]-center[1],eye[2]-center[2]]),x=norm3([up[1]*z[2]-up[2]*z[1],up[2]*z[0]-up[0]*z[2],up[0]*z[1]-up[1]*z[0]]),y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]],m=I();m[0]=x[0];m[1]=y[0];m[2]=z[0];m[4]=x[1];m[5]=y[1];m[6]=z[1];m[8]=x[2];m[9]=y[2];m[10]=z[2];m[12]=-(x[0]*eye[0]+x[1]*eye[1]+x[2]*eye[2]);m[13]=-(y[0]*eye[0]+y[1]*eye[1]+y[2]*eye[2]);m[14]=-(z[0]*eye[0]+z[1]*eye[1]+z[2]*eye[2]);return m;}
 let view=I(),proj=I(),viewProj=I();
-function drawMesh(q,color){let model=I();model[0]=WORLD_X;model[10]=WORLD_Z;let mvp=matMul(viewProj,model);gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniform3f(loc.scale,WORLD_X,1,WORLD_Z);gl.uniform1f(loc.rotation,0);gl.uniform4f(loc.color,color[0],color[1],color[2],1);gl.bindBuffer(gl.ARRAY_BUFFER,q.p);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,q.n);gl.enableVertexAttribArray(loc.norm);gl.vertexAttribPointer(loc.norm,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.ix);gl.drawElements(gl.TRIANGLES,q.count,gl.UNSIGNED_SHORT,0);}
+function drawMesh(q,color,material=0){let model=I();model[0]=WORLD_X;model[10]=WORLD_Z;let mvp=matMul(viewProj,model);gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniform3f(loc.scale,WORLD_X,1,WORLD_Z);gl.uniform1f(loc.rotation,0);gl.uniform4f(loc.color,color[0],color[1],color[2],1);gl.uniform1f(loc.material,material);gl.bindBuffer(gl.ARRAY_BUFFER,q.p);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,q.n);gl.enableVertexAttribArray(loc.norm);gl.vertexAttribPointer(loc.norm,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.ix);gl.drawElements(gl.TRIANGLES,q.count,gl.UNSIGNED_SHORT,0);}
 function worldYaw(rot){return Math.atan2(Math.sin(rot)*WORLD_X,Math.cos(rot)*WORLD_Z);}
-function drawLocalMesh(q,x,y,z,rot,color){let model=matMul(matMul(T(x*WORLD_X,y*PLAYER_HEIGHT_SCALE,z*WORLD_Z),RY(worldYaw(rot))),S(1,PLAYER_HEIGHT_SCALE,1)),mvp=matMul(viewProj,model);gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniform3f(loc.scale,1,PLAYER_HEIGHT_SCALE,1);gl.uniform1f(loc.rotation,worldYaw(rot));gl.uniform4f(loc.color,color[0],color[1],color[2],1);gl.bindBuffer(gl.ARRAY_BUFFER,q.p);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,q.n);gl.enableVertexAttribArray(loc.norm);gl.vertexAttribPointer(loc.norm,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.ix);gl.drawElements(gl.TRIANGLES,q.count,gl.UNSIGNED_SHORT,0);}
-function draw(which,x,y,z,sx,sy,sz,color,rot=0){let model=matMul(matMul(T(x*WORLD_X,y,z*WORLD_Z),RY(worldYaw(rot))),S(sx,sy,sz)),mvp=matMul(viewProj,model);gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniform3f(loc.scale,sx,sy,sz);gl.uniform1f(loc.rotation,worldYaw(rot));gl.uniform4f(loc.color,color[0],color[1],color[2],1);const q=M[which];gl.bindBuffer(gl.ARRAY_BUFFER,q.p);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,q.n);gl.enableVertexAttribArray(loc.norm);gl.vertexAttribPointer(loc.norm,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.ix);gl.drawElements(gl.TRIANGLES,q.count,gl.UNSIGNED_SHORT,0);}
-function drawPlayer(which,x,y,z,sx,sy,sz,color,rot=0){draw(which,x,y*PLAYER_HEIGHT_SCALE,z,sx,sy*PLAYER_HEIGHT_SCALE,sz,color,rot);}
+function drawLocalMesh(q,x,y,z,rot,color,material=0){let model=matMul(matMul(T(x*WORLD_X,y*PLAYER_HEIGHT_SCALE,z*WORLD_Z),RY(worldYaw(rot))),S(1,PLAYER_HEIGHT_SCALE,1)),mvp=matMul(viewProj,model);gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniform3f(loc.scale,1,PLAYER_HEIGHT_SCALE,1);gl.uniform1f(loc.rotation,worldYaw(rot));gl.uniform4f(loc.color,color[0],color[1],color[2],1);gl.uniform1f(loc.material,material);gl.bindBuffer(gl.ARRAY_BUFFER,q.p);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,q.n);gl.enableVertexAttribArray(loc.norm);gl.vertexAttribPointer(loc.norm,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.ix);gl.drawElements(gl.TRIANGLES,q.count,gl.UNSIGNED_SHORT,0);}
+function draw(which,x,y,z,sx,sy,sz,color,rot=0,material=0){let model=matMul(matMul(T(x*WORLD_X,y,z*WORLD_Z),RY(worldYaw(rot))),S(sx,sy,sz)),mvp=matMul(viewProj,model);gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniform3f(loc.scale,sx,sy,sz);gl.uniform1f(loc.rotation,worldYaw(rot));gl.uniform4f(loc.color,color[0],color[1],color[2],1);gl.uniform1f(loc.material,material);const q=M[which];gl.bindBuffer(gl.ARRAY_BUFFER,q.p);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,q.n);gl.enableVertexAttribArray(loc.norm);gl.vertexAttribPointer(loc.norm,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.ix);gl.drawElements(gl.TRIANGLES,q.count,gl.UNSIGNED_SHORT,0);}
+function drawPlayer(which,x,y,z,sx,sy,sz,color,rot=0,material=0){draw(which,x,y*PLAYER_HEIGHT_SCALE,z,sx,sy*PLAYER_HEIGHT_SCALE,sz,color,rot,material);}
 const C={grass:[.045,.34,.17],stripe:[.065,.405,.21],white:[.88,.94,.87],dark:[.10,.17,.19],stand:[.09,.15,.22],roof:[.035,.08,.13],metal:[.26,.36,.43],crowd1:[.78,.82,.86],crowd2:[.10,.35,.64],crowd3:[.82,.20,.16],crowd4:[.89,.68,.22],blue:[.025,.42,.95],blue2:[.10,.62,1],red:[.90,.12,.10],red2:[1,.34,.25],gk:[.95,.73,.10],skin:[.82,.58,.40],skin2:[.56,.34,.23],skin3:[.93,.72,.56],black:[.03,.04,.05],ball:[.95,.96,.90]};
 // Player geometry is merged into a few meshes to stay light on older Intel Macs.
 const PLAYER_KIT=mergeInstances([
@@ -148,12 +229,12 @@ function getPlayerNumberMesh(number){
 function line(x,z,sx,sz){draw("cube",x,.015,z,sx,.025,sz,C.white);}
 function field(){
  draw("cube",0,-.52,0,27,.52,43,C.grass);
- drawMesh(fieldGeometry.grassA,C.grass);drawMesh(fieldGeometry.grassB,C.stripe);
+ drawMesh(fieldGeometry.grassA,C.grass,1);drawMesh(fieldGeometry.grassB,C.stripe,1);
  drawMesh(fieldGeometry.lines,C.white);drawMesh(fieldGeometry.nets,[.62,.76,.76]);
  for(const sx of [-1,1])for(const sz of [-1,1]){draw("cyl",sx*25.6,.45,sz*41.6,.045,.9,.045,C.metal);draw("cube",sx*25.8,.85,sz*41.6,.45,.24,.05,sz>0?C.red2:C.blue2);}
 }
 function stadium(){
- drawMesh(stadiumGeometry.stands,C.stand);drawMesh(stadiumGeometry.roof,C.roof);drawMesh(stadiumGeometry.metal,C.metal);
+ drawMesh(stadiumGeometry.stands,C.stand,4);drawMesh(stadiumGeometry.roof,C.roof,4);drawMesh(stadiumGeometry.metal,C.metal);
  drawMesh(stadiumGeometry.lights,[.90,.96,1]);drawMesh(stadiumGeometry.ribbon,[.10,.52,.76]);drawMesh(stadiumGeometry.adsBlue,[.025,.18,.32]);drawMesh(stadiumGeometry.adsRed,[.72,.13,.10]);drawMesh(stadiumGeometry.screens,[.015,.19,.31]);drawMesh(stadiumGeometry.tierLines,[.30,.43,.51]);
  for(let i=0;i<crowdGeometry.length;i++)drawMesh(crowdGeometry[i],C[["crowd1","crowd2","crowd3","crowd4"][i]]);
 }
@@ -178,11 +259,11 @@ function player(p,t){
   const sideX=Math.cos(p.dir),sideZ=-Math.sin(p.dir),frontX=Math.sin(p.dir),frontZ=Math.cos(p.dir);
   drawPlayer("sphere",px,bodyY,pz,.34*scale*width,.17,.67*scale,team,p.dir);
   drawPlayer("sphere",px,bodyY+.055,pz-.02,.35*scale*width,.08,.68*scale,trim,p.dir);
-  drawPlayer("sphere",px+frontX*.48,bodyY+.10,pz+frontZ*.48,.18*scale,.18*scale,.18*scale,skin,p.dir);
+  drawPlayer("sphere",px+frontX*.48,bodyY+.10,pz+frontZ*.48,.18*scale,.18*scale,.18*scale,skin,p.dir,3);
   drawPlayer("sphere",px+frontX*.48,bodyY+.22,pz+frontZ*.48,.18*scale,.085*scale,.18*scale,p.hairColor||C.black,p.dir);
   for(const side of [-1,1]){
    drawPlayer("sphere",px+sideX*side*.40,bodyY+.02,pz+sideZ*side*.40,.12,.13,.34,team,p.dir);
-   drawPlayer("sphere",px+sideX*side*.58,bodyY-.015,pz+sideZ*side*.58,.09,.11,.22,skin,p.dir);
+   drawPlayer("sphere",px+sideX*side*.58,bodyY-.015,pz+sideZ*side*.58,.09,.11,.22,skin,p.dir,3);
    drawPlayer("sphere",px-frontX*.34+sideX*side*.15,bodyY-.035,pz-frontZ*.34+sideZ*side*.15,.12,.12,.35,kit.socks,p.dir);
    drawPlayer("cube",px-frontX*.62+sideX*side*.15,bodyY-.04,pz-frontZ*.62+sideZ*side*.15,.13,.07,.19,C.black,p.dir);
   }
@@ -190,7 +271,7 @@ function player(p,t){
   return;
  }
  // Anatomical player build: shaped torso, separate legs, knees, forearms, hands and boots.
- drawLocalMesh(PLAYER_SHORTS,p.x,poseBob,p.z,p.dir,kit.shorts);
+ drawLocalMesh(PLAYER_SHORTS,p.x,poseBob,p.z,p.dir,kit.shorts,2);
  const forwardX=Math.sin(p.dir),forwardZ=Math.cos(p.dir),sideX=Math.cos(p.dir),sideZ=-Math.sin(p.dir);
  const strideA=Math.sin(phase)*run*.34,strideB=-strideA;
  const liftA=Math.max(0,Math.cos(phase))*run*.19,liftB=Math.max(0,-Math.cos(phase))*run*.19;
@@ -200,16 +281,16 @@ function player(p,t){
   drawPlayer("sphere",lx,poseBob+.285*scale+leg.lift,lz+forwardZ*.07,.105*scale,.255*scale,.115*scale,kit.socks,p.dir);
   drawPlayer("sphere",lx,poseBob+.17*scale+leg.lift,lz+forwardZ*.15,.12*scale,.065*scale,.17*scale,C.black,p.dir);
   drawPlayer("cube",lx,poseBob+.145*scale+leg.lift,lz+forwardZ*.22,.12*scale,.025*scale,.045*scale,trim,p.dir);
-  drawPlayer("sphere",lx,poseBob+.39*scale+leg.lift*.65,lz+forwardZ*.08,.112*scale,.105*scale,.12*scale,skin,p.dir);
+  drawPlayer("sphere",lx,poseBob+.39*scale+leg.lift*.65,lz+forwardZ*.08,.112*scale,.105*scale,.12*scale,skin,p.dir,3);
  }
- drawLocalMesh(PLAYER_KIT,p.x,poseBob,p.z,p.dir,team);
- drawLocalMesh(PLAYER_TRIM,p.x,poseBob,p.z,p.dir,trim);
- drawLocalMesh(getPlayerNumberMesh(p.number),p.x,poseBob,p.z,p.dir,kit.number||trim);
- drawLocalMesh(PLAYER_SKIN,p.x,poseBob,p.z+sway*.12,p.dir,skin);
+ drawLocalMesh(PLAYER_KIT,p.x,poseBob,p.z,p.dir,team,2);
+ drawLocalMesh(PLAYER_TRIM,p.x,poseBob,p.z,p.dir,trim,2);
+ drawLocalMesh(getPlayerNumberMesh(p.number),p.x,poseBob,p.z,p.dir,kit.number||trim,2);
+ drawLocalMesh(PLAYER_SKIN,p.x,poseBob,p.z+sway*.12,p.dir,skin,3);
  drawLocalMesh(PLAYER_DARK,p.x,poseBob,p.z+sway*.22,p.dir,p.hairColor||C.black);
  drawLocalMesh(PLAYER_FACE_WHITE,p.x,poseBob,p.z,p.dir,[.94,.97,1]);
  drawLocalMesh(PLAYER_FACE_DARK,p.x,poseBob,p.z,p.dir,[.045,.025,.018]);
- drawLocalMesh(PLAYER_FACE_SKIN,p.x,poseBob,p.z,p.dir,skin);
+ drawLocalMesh(PLAYER_FACE_SKIN,p.x,poseBob,p.z,p.dir,skin,3);
  drawLocalMesh(PLAYER_BADGE,p.x,poseBob,p.z,p.dir,trim);
  // Individual grooming: hairline, curls, short crop, longer back hair and facial hair.
  if(p.hairStyle===1){for(let h=0;h<7;h++){const hx=(h-3)*.07;drawPlayer("sphere",p.x+hx,poseBob+2.34*scale,p.z,.064,.075,.075,p.hairColor||C.black);}}
@@ -226,8 +307,8 @@ function player(p,t){
   const elbowY=poseBob+1.20*scale+lift*.42;
   const handY=poseBob+.96*scale+lift;
   drawPlayer("sphere",upperX,poseBob+1.39*scale+lift*.25,upperZ,.125*scale*width,.205*scale,.13*scale,team,p.dir);
-  drawPlayer("sphere",p.x+sideX*side*.43*scale*width+forwardX*swing*.65,elbowY,p.z+sideZ*side*.43*scale*width+forwardZ*swing*.65,.084*scale,.19*scale,.085*scale,skin,p.dir);
-  drawPlayer("sphere",p.x+sideX*side*.45*scale*width+forwardX*swing,handY,p.z+sideZ*side*.45*scale*width+forwardZ*swing,.073*scale,.105*scale,.078*scale,skin,p.dir);
+  drawPlayer("sphere",p.x+sideX*side*.43*scale*width+forwardX*swing*.65,elbowY,p.z+sideZ*side*.43*scale*width+forwardZ*swing*.65,.084*scale,.19*scale,.085*scale,skin,p.dir,3);
+  drawPlayer("sphere",p.x+sideX*side*.45*scale*width+forwardX*swing,handY,p.z+sideZ*side*.45*scale*width+forwardZ*swing,.073*scale,.105*scale,.078*scale,skin,p.dir,3);
  }
  if(action==="slide"){drawPlayer("sphere",p.x+.48,poseBob+.28,p.z+.22,.36,.13,.56,kit.socks,p.dir);}
  if(p.captain){drawPlayer("cube",p.x-.405,poseBob+1.39,p.z,.045,.115,.16,[1,.79,.12],p.dir);}
@@ -557,7 +638,7 @@ let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(re
  for(let i=0;i<3;i++){cameraState.eye[i]+=(eye[i]-cameraState.eye[i])*smooth;cameraState.target[i]+=(target[i]-cameraState.target[i])*smooth;}
  eye=cameraState.eye;target=cameraState.target;
  view=lookAt(eye,target,[0,1,0]);gl.uniform3f(loc.eye,eye[0],eye[1],eye[2]);gl.uniform1f(loc.time,sceneTime);proj=perspective(fov,aspect,.1,300);viewProj=matMul(proj,view);stadium();field();for(const p of blue){if(currentMode!=="penalty"||p.user)player(p,sceneTime);}for(const p of red){if(currentMode!=="penalty"||p.gk)player(p,sceneTime); }
- draw("sphere",ball.x,ball.y,ball.z,BALL_RADIUS,BALL_RADIUS,BALL_RADIUS,C.ball);
+ draw("sphere",ball.x,ball.y,ball.z,BALL_RADIUS,BALL_RADIUS,BALL_RADIUS,C.ball,0,5);
  draw("sphere",ball.x-.052,ball.y+.025,ball.z+.055,.026,.026,.026,C.black);draw("sphere",ball.x+.052,ball.y+.025,ball.z-.055,.026,.026,.026,C.black);draw("sphere",ball.x+.015,ball.y-.045,ball.z+.075,.022,.022,.022,C.black);draw("sphere",ball.x-.075,ball.y-.015,ball.z-.04,.022,.022,.022,C.black);
  document.getElementById("clock").textContent=currentMode==="training"?"TRAINING":currentMode==="skills"?`SKILLS ${String(Math.floor(time/60)).padStart(2,"0")}:${String(Math.floor(time%60)).padStart(2,"0")}`:currentMode==="penalty"?`${Math.min(penaltyAttempts+1,5)}/5`:String(Math.floor(time/60)).padStart(2,"0")+":"+String(Math.floor(time%60)).padStart(2,"0");updateRadar();
  requestAnimationFrame(render);}
