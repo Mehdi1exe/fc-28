@@ -1,8 +1,9 @@
-const CACHE_NAME = "fc28-pwa-v1.0.0";
+const CACHE_NAME = "fc28-ultimate-v2.1.0";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./app.js",
+  "./style.css",
   "./pwa.js",
   "./manifest.webmanifest",
   "./icons/fc28.svg",
@@ -22,7 +23,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith("fc28-pwa-") && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => key.startsWith("fc28-") && key !== CACHE_NAME).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });

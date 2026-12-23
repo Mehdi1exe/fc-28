@@ -1,111 +1,119 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#061421">
-<meta name="description" content="FC 28 – ein offlinefähiger 3D-Fußball-Prototyp für Desktop und Smartphone.">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="FC 28">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icons/fc28.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>FC 28 – Next Gen Match Engine</title>
-<style>
-:root{color-scheme:dark;--bg:#030811;--panel:#071522;--line:#244258;--text:#f4f9ff;--muted:#91a9ba;--blue:#36b7ff;--red:#ff625d;--gold:#ffdf72}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% -20%,#12334a 0%,#071421 42%,#02060d 100%);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text)}
-#app{display:flex;flex-direction:column;height:100%;max-width:1920px;margin:0 auto;padding:16px 20px;gap:12px}
-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:2px 3px 4px;min-height:54px}
-.brand{display:flex;align-items:center;gap:13px}.logo{position:relative;width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#66d7ff 0%,#178be0 42%,#073c83 100%);display:grid;place-items:center;font-size:17px;font-weight:1000;font-style:italic;letter-spacing:-1.5px;box-shadow:0 8px 26px #008dff55,inset 0 1px 0 #ffffff75;border:1px solid #8ce2ff66}.logo:after{content:"";position:absolute;inset:5px;border:1px solid #ffffff40;border-radius:11px;transform:skew(-9deg)}
-h1{font-size:clamp(18px,2.4vw,27px);letter-spacing:2px;margin:0;font-weight:900}.sub{font-size:9px;letter-spacing:2.4px;color:#8daec2;margin-top:4px;font-weight:800}
-.pill{display:flex;align-items:center;gap:9px;border:1px solid #31546b;border-radius:999px;padding:9px 14px;background:linear-gradient(180deg,#112a3bdf,#081724e8);font-size:10px;font-weight:800;letter-spacing:1.3px;color:#c5dbe8;box-shadow:inset 0 1px 0 #ffffff12}.pill-dot{width:7px;height:7px;border-radius:50%;background:#48d6a0;box-shadow:0 0 12px #48d6a0}
-#frame{position:relative;flex:1;min-height:260px;border:1px solid #31566d;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#275969 0%,#102d40 48%,#06121e 100%);box-shadow:0 24px 70px #000b,0 0 0 1px #ffffff08,inset 0 0 90px #6dd6ff18;isolation:isolate}
-#frame:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#03101c42 0%,transparent 20%,transparent 70%,#02081150 100%),radial-gradient(ellipse at center,transparent 58%,#01070db0 100%)}
-#frame:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;box-shadow:inset 0 1px 0 #ffffff2b,inset 0 -45px 90px #02071144}
-canvas#gl{position:absolute;inset:0;display:block;width:100%;height:100%;outline:none;z-index:0}
-#score{position:absolute;z-index:3;top:17px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;border:1px solid #6d8fa24d;border-radius:15px;background:linear-gradient(180deg,#0b2235f5,#06121ff5);padding:10px 17px 11px;box-shadow:0 12px 35px #000a,inset 0 1px 0 #ffffff19;border-bottom:2px solid #42b9ff;white-space:nowrap;font-weight:900;backdrop-filter:blur(16px)}
-.team{font-size:9px;letter-spacing:1.5px;color:#c2d5e0;font-weight:900}.team:first-child{color:#70caff}.team:last-child{color:#ff9288}.num{font-size:25px;line-height:1;font-weight:1000;font-variant-numeric:tabular-nums;text-shadow:0 2px 13px #0008}.score-sep{font-size:17px;color:#7290a3}.clock{font-size:16px;font-weight:900;letter-spacing:1px;border-left:1px solid #496274;padding-left:13px;margin-left:2px;color:#f4f8fc;font-variant-numeric:tabular-nums}
-.top-left{position:absolute;z-index:3;left:16px;top:17px;display:flex;align-items:center;gap:9px}.live{display:flex;align-items:center;gap:7px;border:1px solid #ff6a6a55;border-radius:7px;background:#491c28d9;padding:7px 10px;font-size:9px;font-weight:1000;letter-spacing:1.5px;color:#ffb6b0;backdrop-filter:blur(10px)}.live i{display:block;width:6px;height:6px;border-radius:50%;background:#ff5959;box-shadow:0 0 10px #ff4545;animation:pulse 1.4s infinite}.stadium-label{font-size:9px;letter-spacing:1.5px;color:#d0e0e9;text-shadow:0 2px 8px #000;font-weight:800}
-#radar-wrap{position:absolute;z-index:3;right:15px;top:15px;width:148px;padding:8px;border:1px solid #9db8c833;border-radius:13px;background:linear-gradient(160deg,#061725d9,#06101bd9);box-shadow:0 8px 25px #0007;backdrop-filter:blur(12px)}#radar-label{display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px;font-size:8px;letter-spacing:1.5px;color:#a8c4d2;font-weight:900}#radar{display:block;width:100%;height:auto;border-radius:6px;background:#0b422e}
-#player-card{position:absolute;z-index:3;left:16px;bottom:15px;min-width:205px;border:1px solid #8cb4ce33;border-radius:13px;background:linear-gradient(110deg,#061522eF,#0b2030d9);padding:10px 13px;box-shadow:0 9px 25px #0008;backdrop-filter:blur(12px)}.player-top{display:flex;justify-content:space-between;align-items:center;gap:16px}.player-name{font-size:12px;font-weight:1000;letter-spacing:.8px}.player-role{font-size:8px;color:#81a6bb;letter-spacing:1.3px;font-weight:900}.stamina-label{font-size:8px;color:#9fb5c3;font-weight:900;letter-spacing:1px;margin-top:9px;display:flex;justify-content:space-between}.stamina-track{height:4px;background:#263b49;border-radius:9px;margin-top:5px;overflow:hidden}.stamina-fill{height:100%;width:100%;border-radius:9px;background:linear-gradient(90deg,#50e0a1,#c8f76a);box-shadow:0 0 10px #56e3a766;transition:width .12s linear}
-#event-toast{position:absolute;z-index:4;left:50%;top:26%;transform:translate(-50%,-10px);opacity:0;pointer-events:none;border:1px solid #8ddaff55;border-radius:999px;padding:10px 19px;background:#061a2bdd;box-shadow:0 8px 30px #0008;color:#eaf8ff;font-size:11px;letter-spacing:2px;font-weight:1000;transition:opacity .2s,transform .2s;white-space:nowrap}#event-toast.show{opacity:1;transform:translate(-50%,0)}
-#goal-celebration{position:absolute;z-index:7;inset:0;display:grid;place-content:center;justify-items:center;gap:7px;pointer-events:none;opacity:0;transform:scale(.88);background:radial-gradient(ellipse at center,#061421bd 0%,#06142172 32%,transparent 72%);transition:opacity .22s,transform .28s}#goal-celebration.active{opacity:1;transform:scale(1)}.goal-kicker{font-size:clamp(9px,1.3vw,13px);letter-spacing:5px;font-weight:1000;color:#9be7ff;text-shadow:0 0 18px #42caff}.goal-main{font-size:clamp(34px,8vw,88px);line-height:.96;font-weight:1000;letter-spacing:3px;font-style:italic;color:#fff;text-shadow:0 5px 0 #14619a,0 12px 35px #000,0 0 35px #42caffaa}.goal-sub{font-size:clamp(9px,1.5vw,14px);letter-spacing:4px;font-weight:900;color:#f7d77c;text-shadow:0 2px 12px #000}
-#hint{position:absolute;z-index:3;right:16px;bottom:16px;background:#06151bd9;border:1px solid #7595a733;border-radius:9px;padding:8px 10px;font-size:9px;letter-spacing:.4px;color:#c4d5dc;backdrop-filter:blur(10px)}
-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 3px 2px}.controls{font-size:10px;color:#89a4b4;line-height:1.9;letter-spacing:.2px}.controls b{color:#e2eff7}.key{display:inline-block;min-width:18px;text-align:center;padding:1px 5px;margin:0 1px;border-radius:4px;border:1px solid #385366;background:linear-gradient(180deg,#172e3e,#0b1a27);color:#e5f3fc;font-size:9px;font-weight:900;box-shadow:0 2px 0 #020811}
-.actions{display:flex;gap:8px}.actions button{position:relative;overflow:hidden;background:linear-gradient(180deg,#173b52,#0a1d2c);border:1px solid #47728a;border-radius:10px;color:#eaf6fc;padding:11px 15px;font-size:10px;font-weight:1000;letter-spacing:1px;cursor:pointer;box-shadow:0 6px 14px #0005,inset 0 1px 0 #ffffff16;transition:transform .15s,border-color .15s,filter .15s}.actions button:hover{border-color:#6ecbff;filter:brightness(1.16);transform:translateY(-1px)}.actions button:active{transform:translateY(1px);background:#17384a}.actions #shoot{background:linear-gradient(180deg,#9a382f,#5b1d22);border-color:#bd5e55}.actions #pause{background:linear-gradient(180deg,#243747,#101e2b)}
-#overlay{position:absolute;z-index:8;inset:0;display:none;place-items:center;align-content:center;gap:10px;background:radial-gradient(ellipse at center,#0a2737d9,#020811ef);backdrop-filter:blur(9px);font-size:26px;font-weight:1000;letter-spacing:4px;text-shadow:0 4px 24px #000}.overlay-title{color:#f5fbff}.overlay-sub{font-size:10px;color:#8eafc0;letter-spacing:2px;font-weight:800}
-@keyframes pulse{50%{opacity:.35;box-shadow:0 0 2px #ff4545}}
-@media(max-width:850px){#app{padding:10px;gap:8px}.top-left{left:10px;top:11px}.stadium-label{display:none}#radar-wrap{right:9px;top:9px;width:112px}#score{top:12px;padding:8px 11px;gap:8px}.team{font-size:8px}.num{font-size:20px}.clock{font-size:13px;padding-left:8px}#player-card{left:10px;bottom:10px;min-width:170px;padding:8px 10px}#hint{display:none}.controls{font-size:9px}.actions button{padding:9px 11px;font-size:9px}}
-@media(max-width:560px){footer{display:none}#app{padding:6px;gap:7px}header{min-height:43px}.logo{width:39px;height:39px;border-radius:12px}.sub{font-size:7px;letter-spacing:1.6px}.pill{display:none}#frame{border-radius:14px;min-height:220px}.top-left{top:58px}.live{padding:5px 7px;font-size:8px}#score{top:8px;gap:6px;padding:7px 9px;border-radius:10px}.team{font-size:7px;letter-spacing:.8px}.num{font-size:18px}.clock{font-size:11px;padding-left:6px}#radar-wrap{top:57px;width:92px;padding:5px}#radar-label{font-size:6px;margin-bottom:4px}#player-card{bottom:8px;left:8px;min-width:145px;padding:7px 8px}.player-name{font-size:10px}.player-role,.stamina-label{font-size:7px}footer{align-items:flex-start}.controls{max-width:100%;font-size:8px;order:2}.actions{width:100%;order:1}.actions button{flex:1;padding:10px 7px;font-size:8px}.key{min-width:15px;padding:0 3px}}
-
-/* Installable app + phone/tablet layout */
-html,body{height:100%;height:100dvh;overscroll-behavior:none}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#app{height:100%;height:100dvh;min-height:0}
-.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
-.install-button{border:1px solid #65caff8c;border-radius:999px;padding:10px 14px;background:linear-gradient(180deg,#1d78ac,#0b4269);color:#fff;font-size:10px;font-weight:1000;letter-spacing:.8px;cursor:pointer;box-shadow:0 7px 22px #008dff30;white-space:nowrap}
-.install-button:active{transform:translateY(1px)}
-#install-help{position:fixed;z-index:20;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,12px);max-width:min(92vw,520px);padding:11px 16px;border:1px solid #69bde777;border-radius:12px;background:#061725f2;color:#edf8ff;font-size:12px;font-weight:800;line-height:1.45;text-align:center;box-shadow:0 12px 35px #000b;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
-#install-help.show{opacity:1;transform:translate(-50%,0)}
-#touch-controls{display:none;position:absolute;z-index:6;inset:0;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
-#joystick{position:absolute;left:clamp(12px,3vw,30px);bottom:clamp(14px,3vw,28px);width:clamp(104px,19vw,148px);height:clamp(104px,19vw,148px);border-radius:50%;pointer-events:auto;touch-action:none;background:radial-gradient(circle,#24475b77 0%,#102b3c70 65%,#0719278f 100%);border:1px solid #a9d8ed75;box-shadow:inset 0 0 22px #8cdcff22,0 8px 26px #0006;backdrop-filter:blur(4px)}
-.joystick-ring{position:absolute;inset:13%;border:1px dashed #c2e9fa66;border-radius:50%}
-#joystick-knob{position:absolute;left:50%;top:50%;width:40%;height:40%;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(145deg,#8fe0ff,#187db7 70%,#0e497a);border:1px solid #d6f5ffb5;box-shadow:0 4px 15px #0008,inset 0 2px 6px #ffffff90}
-#touch-buttons{position:absolute;right:clamp(12px,3vw,30px);bottom:clamp(13px,3vw,27px);display:grid;grid-template-columns:repeat(2,minmax(62px,clamp(66px,12vw,92px)));grid-template-rows:repeat(2,clamp(43px,8vw,56px));gap:7px;pointer-events:auto}
-#touch-buttons button{border:1px solid #b5d8e977;border-radius:14px;background:linear-gradient(180deg,#173e58ee,#071a2cee);color:#eaf8ff;font-size:clamp(8px,1.7vw,10px);font-weight:1000;letter-spacing:.7px;box-shadow:0 6px 16px #0008,inset 0 1px 0 #ffffff28;touch-action:none;user-select:none;-webkit-user-select:none}
-#touch-buttons button:active{filter:brightness(1.35);transform:scale(.97)}
-#touch-buttons .touch-shoot{background:linear-gradient(180deg,#d95749,#70242b);border-color:#ff9a8b}
-#touch-buttons .touch-pass{background:linear-gradient(180deg,#1685bf,#0b4269);border-color:#82d8ff}
-#touch-buttons .touch-sprint{background:linear-gradient(180deg,#99772c,#4e3b17);border-color:#e9cf79}
-#touch-buttons .touch-pause{position:absolute;right:0;top:-53px;width:42px;height:40px;border-radius:10px}
-@media (pointer:coarse),(max-width:850px){#touch-controls{display:block}#hint{display:none}}
-@media(max-width:850px){.header-actions .pill{display:none}.install-button{padding:8px 11px;font-size:9px}#player-card{bottom:calc(16px + clamp(104px,19vw,148px));}}
-@media(max-width:560px){footer{display:none}#app{padding:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left))}.header-actions{gap:0}.install-button{font-size:8px;padding:8px 10px}.brand{gap:8px}#player-card{min-width:132px;left:8px;bottom:calc(16px + clamp(104px,19vw,130px));}#touch-buttons{grid-template-columns:repeat(2,68px);grid-template-rows:repeat(2,44px);gap:6px}#joystick{width:clamp(100px,29vw,126px);height:clamp(100px,29vw,126px)}}
-@media(max-height:500px) and (orientation:landscape){#app{padding:4px 8px;gap:4px}header{min-height:34px}.logo{width:30px;height:30px;border-radius:8px;font-size:12px}.sub{display:none}h1{font-size:17px}#frame{min-height:0;border-radius:10px}footer .controls{display:none}footer{justify-content:flex-end}footer .actions button{padding:6px 10px}#radar-wrap{width:90px;top:6px;right:7px}#score{top:6px;padding:5px 8px}#player-card{display:none}#joystick{width:88px;height:88px;left:10px;bottom:8px}#touch-buttons{right:10px;bottom:8px;grid-template-columns:repeat(2,64px);grid-template-rows:repeat(2,38px)}#touch-buttons .touch-pause{top:-43px;width:36px;height:34px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
-
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071523">
+  <meta name="description" content="FC 28 Ultimate – ein eigenständiger 3D-Fußball-Prototyp mit Spielmodi für PC und Smartphone.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FC 28">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/fc28.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <title>FC 28 ULTIMATE – 3D Football</title>
 </head>
 <body>
-<div id="app">
-<header>
-  <div class="brand"><div class="logo">FC</div><div><h1>FC 28</h1><div class="sub">NEXT-GEN FOOTBALL • 3D MATCH ENGINE</div></div></div>
-  <div class="header-actions">
-    <div class="pill"><span class="pill-dot"></span> CHAMPIONS NIGHT <span style="color:#5e8298">/</span> OFFLINE MODE</div>
-    <button id="install-app" class="install-button" type="button" aria-label="FC 28 zum Startbildschirm hinzufügen">＋ APP INSTALLIEREN</button>
-  </div>
-</header>
-<div id="frame">
-  <canvas id="gl" tabindex="0" aria-label="FC 28 3D Fußballfeld"></canvas>
-  <div class="top-left"><span class="live"><i></i> LIVE</span><span class="stadium-label">CHAMPIONS NIGHT · EUROPEAN ARENA</span></div>
-  <div id="score"><span class="team">FC BLUE</span><span class="num" id="blueScore">0</span><span class="score-sep">:</span><span class="num" id="redScore">0</span><span class="team">FC RED</span><span class="clock" id="clock">03:00</span></div>
-  <div id="radar-wrap"><div id="radar-label"><span>TACTICAL RADAR</span><span>● LIVE</span></div><canvas id="radar" width="240" height="160" aria-label="Taktische Minikarte"></canvas></div>
-  <div id="player-card"><div class="player-top"><span class="player-name" id="playerName">BLUE · PLAYMAKER</span><span class="player-role">CAM · 10</span></div><div class="stamina-label"><span>ENERGY</span><span id="staminaValue">100%</span></div><div class="stamina-track"><div class="stamina-fill" id="staminaFill"></div></div></div>
-  <div id="event-toast">GREAT PASS</div>
-  <div id="goal-celebration"><div class="goal-kicker">EUROPEAN NIGHT</div><div class="goal-main">GOOOOOOL!</div><div class="goal-sub">WHAT A FINISH</div></div>
-  <div id="hint">WASD bewegen · SHIFT sprinten · SPACE passen · F schießen · E tacklen · ESC Pause</div>
-  <div id="touch-controls" aria-label="Touch-Steuerung">
-    <div id="joystick" aria-label="Spieler bewegen"><div class="joystick-ring"></div><div id="joystick-knob"></div></div>
-    <div id="touch-buttons">
-      <button type="button" data-touch-action="sprint" class="touch-sprint">SPRINT</button>
-      <button type="button" data-touch-action="tackle" class="touch-tackle">GRÄTSCHE</button>
-      <button type="button" data-touch-action="pass" class="touch-pass">PASS</button>
-      <button type="button" data-touch-action="shoot" class="touch-shoot">SCHUSS</button>
-      <button type="button" data-touch-action="pause" class="touch-pause">Ⅱ</button>
-    </div>
-  </div>
-  <div id="install-help" role="status" aria-live="polite"></div>
-  <div id="overlay"><div class="overlay-title">PAUSE</div><div class="overlay-sub">DRÜCKE ESC ZUM WEITERSPIELEN</div></div>
-</div>
-<footer>
-  <div class="controls"><b>STEUERUNG</b> &nbsp; <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> bewegen &nbsp; <span class="key">SHIFT</span> sprinten &nbsp; <span class="key">SPACE</span> passen &nbsp; <span class="key">F</span> schießen &nbsp; <span class="key">E</span> tacklen</div>
-  <div class="actions"><button id="pass">↗ &nbsp; PASS</button><button id="shoot">◉ &nbsp; SCHUSS</button><button id="pause">Ⅱ &nbsp; PAUSE</button></div>
-</footer>
-</div>
-<script src="./app.js" defer></script>
-<script src="./pwa.js" defer></script>
+  <main id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">FC<span>28</span></div>
+        <div class="brand-copy"><h1>FC 28 <em>ULTIMATE</em></h1><p>3D MATCH ENGINE · CLUB SELECTION · NEXT GEN</p></div>
+      </div>
+      <div class="top-actions">
+        <div class="online-status"><i></i><span>LOCAL MATCH ENGINE</span></div>
+        <button id="home-button" class="icon-button" type="button" title="Modus-Auswahl">⌂ <span>MENÜ</span></button>
+        <button id="install-app" class="install-button" type="button">＋ APP INSTALLIEREN</button>
+      </div>
+    </header>
+
+    <section id="frame" aria-label="3D-Fußballstadion">
+      <canvas id="gl" tabindex="0" aria-label="Echtzeit-3D-Fußballspiel"></canvas>
+      <div class="stadium-vignette"></div>
+
+      <div class="match-topline">
+        <div class="match-tag"><i></i><span id="mode-label">ANSTOSS</span><b id="match-format">11 VS 11</b></div>
+        <div id="score" class="scoreboard">
+          <span class="team blue-team">FC BLUE</span>
+          <strong id="blueScore">0</strong><span class="score-colon">:</span><strong id="redScore">0</strong>
+          <span class="team red-team">FC RED</span><span class="clock" id="clock">03:00</span>
+        </div>
+        <div class="stadium-name">EUROPEAN CHAMPIONS ARENA <span>★</span></div>
+      </div>
+
+      <div id="radar-wrap" class="radar-panel"><div class="radar-head"><span>TACTICAL RADAR</span><span>LIVE</span></div><canvas id="radar" width="240" height="160"></canvas></div>
+      <div id="player-card" class="player-card">
+        <div class="player-main"><span class="player-avatar">10</span><div><strong id="playerName">BLUE · PLAYMAKER</strong><small>CAM · ATTACKING MIDFIELDER</small></div></div>
+        <div class="stamina-label"><span>ENERGY</span><b id="staminaValue">100%</b></div><div class="stamina-track"><div class="stamina-fill" id="staminaFill"></div></div>
+      </div>
+      <div id="event-toast" class="event-toast">GREAT PASS</div>
+      <div id="goal-celebration" class="goal-celebration"><div class="goal-kicker">EUROPEAN NIGHT</div><div class="goal-main">GOOOOOOL!</div><div class="goal-sub">WHAT A FINISH</div></div>
+
+      <div id="touch-controls" aria-label="Touch-Steuerung">
+        <div id="joystick" aria-label="Spieler bewegen"><div class="joystick-ring"></div><div id="joystick-knob"></div></div>
+        <div id="touch-buttons">
+          <button type="button" data-touch-action="sprint" class="touch-sprint">SPRINT</button>
+          <button type="button" data-touch-action="tackle" class="touch-tackle">TACKLE</button>
+          <button type="button" data-touch-action="pass" class="touch-pass">PASS</button>
+          <button type="button" data-touch-action="shoot" class="touch-shoot">SHOOT</button>
+          <button type="button" data-touch-action="pause" class="touch-pause">Ⅱ</button>
+        </div>
+      </div>
+
+      <section id="main-menu" class="main-menu visible" aria-label="Spielmodi auswählen">
+        <div class="menu-backdrop"></div>
+        <div class="menu-content">
+          <div class="menu-eyebrow"><span></span> WELCOME TO THE ARENA <span></span></div>
+          <h2>YOUR CLUB.<br><i>YOUR LEGACY.</i></h2>
+          <p class="menu-intro">Wähle deine Mannschaft, vergleiche die Stars und starte dein Match in der 3D-Arena.</p>
+          <section class="team-selection" aria-label="Mannschaften auswählen">
+            <article class="team-pick-card home-pick">
+              <div class="team-pick-label"><span>DEIN CLUB</span><b>HEIM</b></div>
+              <select id="home-team-select" aria-label="Eigene Mannschaft"></select>
+              <div id="home-team-preview" class="team-preview"></div>
+            </article>
+            <div class="versus-mark" aria-hidden="true">VS</div>
+            <article class="team-pick-card away-pick">
+              <div class="team-pick-label"><span>GEGNER</span><b>GAST</b></div>
+              <select id="away-team-select" aria-label="Gegnerische Mannschaft"></select>
+              <div id="away-team-preview" class="team-preview"></div>
+            </article>
+          </section>
+          <div class="team-selection-note">CUSTOM FC 28 FANTASY-KADER · EIGENE SPIELERWERTE · TOP-STARS SIND HERVORGEHOBEN</div>
+          <div class="mode-grid">
+            <button class="mode-card featured" type="button" data-mode="kickoff"><span class="mode-number">01</span><span class="mode-icon">⚽</span><span class="mode-name">ANSTOSS</span><small>11 GEGEN 11 · SCHNELLES MATCH</small><span class="mode-arrow">↗</span></button>
+            <button class="mode-card" type="button" data-mode="career"><span class="mode-number">02</span><span class="mode-icon">🏆</span><span class="mode-name">KARRIERE</span><small>DEINE SAISON · LOKALER SPIELSTAND</small><span class="mode-arrow">↗</span></button>
+            <button class="mode-card" type="button" data-mode="tournament"><span class="mode-number">03</span><span class="mode-icon">🥇</span><span class="mode-name">TURNIER</span><small>K.-O.-RUNDE · BIS ZUM FINALE</small><span class="mode-arrow">↗</span></button>
+            <button class="mode-card" type="button" data-mode="training"><span class="mode-number">04</span><span class="mode-icon">🎯</span><span class="mode-name">TRAINING</span><small>FREIES TRAINING · OHNE ZEITLIMIT</small><span class="mode-arrow">↗</span></button>
+            <button class="mode-card" type="button" data-mode="penalty"><span class="mode-number">05</span><span class="mode-icon">🥅</span><span class="mode-name">ELFMETER</span><small>5 VERSUCHE · TORWART-DUELL</small><span class="mode-arrow">↗</span></button>
+            <button class="mode-card" type="button" data-mode="skills"><span class="mode-number">06</span><span class="mode-icon">⚡</span><span class="mode-name">SKILL-CHALLENGE</span><small>2 MINUTEN · ZEIG DEIN KÖNNEN</small><span class="mode-arrow">↗</span></button>
+          </div>
+          <div class="menu-bottom">
+            <label class="difficulty-label" for="difficulty">GEGNER-SCHWIERIGKEIT
+              <select id="difficulty"><option value="easy">AMATEUR</option><option value="normal" selected>PROFI</option><option value="hard">WELTKLASSE</option></select>
+            </label>
+            <span class="menu-footnote">WASD / SHIFT / SPACE / F / E · AUCH MIT TOUCH</span>
+          </div>
+        </div>
+      </section>
+
+      <div id="overlay" class="game-overlay">
+        <div class="overlay-panel"><div class="overlay-kicker">FC 28 · MATCH CENTER</div><div class="overlay-title">PAUSE</div><div class="overlay-sub">ESC ODER WEITER ZUM FORTSETZEN</div>
+          <div class="overlay-actions"><button id="resume-btn" class="primary-action" type="button">WEITERSPIELEN</button><button id="overlay-next" class="primary-action" type="button" style="display:none">NÄCHSTE RUNDE</button><button id="overlay-home" class="secondary-action" type="button">ZUM HAUPTMENÜ</button></div>
+        </div>
+      </div>
+      <div id="install-help" class="install-help" role="status" aria-live="polite"></div>
+    </section>
+
+    <footer class="bottom-bar">
+      <div class="controls"><span><b>W A S D</b> BEWEGEN</span><span><b>SHIFT</b> SPRINT</span><span><b>SPACE</b> PASS</span><span><b>F</b> SCHUSS</span><span><b>E</b> TACKLE</span><span><b>ESC</b> PAUSE</span></div>
+      <div class="match-actions"><button id="pass" type="button">↗ PASS <kbd>SPACE</kbd></button><button id="shoot" type="button" class="shoot-action">◉ SCHUSS <kbd>F</kbd></button><button id="pause" type="button">Ⅱ PAUSE</button></div>
+      <div class="copyright">FC 28 ULTIMATE <span>·</span> FAN-MADE FOOTBALL PROTOTYPE · BUILD 0.2</div>
+    </footer>
+  </main>
+  <script src="./app.js" defer></script>
+  <script src="./pwa.js" defer></script>
 </body>
 </html>
