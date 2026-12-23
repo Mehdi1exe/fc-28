@@ -72,3 +72,32 @@
 #camera-cycle:focus-visible{outline:2px solid #9be5ff;outline-offset:3px}
 #frame:focus-within canvas#gl{outline:none}
 @media(max-width:620px){#camera-cycle{min-width:38px}#camera-cycle span{display:none}}
+
+
+/* FC 28 0.9 — integrated CR7 legend card */
+.legend-feature{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr) 48px;align-items:stretch;gap:14px;min-height:132px;margin:0 0 7px;overflow:hidden;border:1px solid #d5af4e88;border-radius:15px;background:linear-gradient(112deg,#11151c 0%,#1d2027 54%,#081521 100%);box-shadow:0 12px 30px #0008,0 0 25px #d4af3718,inset 0 1px 0 #ffffff20;transition:transform .22s,border-color .22s,box-shadow .22s}
+.legend-feature:hover{transform:translateY(-2px);border-color:#f8d77a;box-shadow:0 16px 38px #0009,0 0 32px #d4af3732}
+.legend-photo{position:relative;min-height:132px;overflow:hidden;background:linear-gradient(145deg,#283746,#0a1119)}
+.legend-photo img{display:block;width:100%;height:100%;min-height:132px;position:absolute;inset:0;object-fit:cover;object-position:50% 20%;filter:contrast(1.06) saturate(1.12)}
+.legend-photo::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(0deg,#070b10b8,transparent);pointer-events:none}
+.legend-photo-number{position:absolute;z-index:1;right:7px;top:3px;color:#edc85b77;font-size:58px;font-weight:1000;font-style:italic;line-height:1;text-shadow:0 4px 14px #000a}
+.legend-copy{align-self:center;min-width:0;padding:10px 0 10px 0}
+.legend-kicker{color:#e5c46e;font-size:7px;font-weight:1000;letter-spacing:2.1px}
+.legend-copy h3{margin:4px 0 2px;color:#fff4d5;font-size:clamp(15px,2.4vw,23px);font-weight:1000;letter-spacing:.5px;line-height:1.04;text-shadow:0 3px 14px #0008}
+.legend-subtitle{color:#b9a36c;font-size:8px;font-weight:900;letter-spacing:2px}
+.legend-stats{display:flex;flex-wrap:wrap;gap:12px;margin:7px 0 8px;color:#a8b3bd;font-size:7px;font-weight:900;letter-spacing:1px}
+.legend-stats b{color:#f3d982;font-size:13px;font-weight:1000}
+#cr7-toggle{border:1px solid #e8c86d;border-radius:7px;padding:7px 10px;background:linear-gradient(105deg,#9c782a,#5b4519);color:#fff8df;font-size:8px;font-weight:1000;letter-spacing:.8px;cursor:pointer;box-shadow:0 4px 13px #0006;transition:filter .15s,transform .15s}
+#cr7-toggle:hover{filter:brightness(1.17);transform:translateY(-1px)}
+#cr7-toggle:focus-visible{outline:2px solid #ffe79a;outline-offset:3px}
+#cr7-status{display:block;margin-top:5px;color:#8da0ad;font-size:6px;font-weight:900;letter-spacing:1.15px}
+.legend-rating{align-self:start;margin:11px 10px 0 0;color:#ffe08c;font-size:27px;font-weight:1000;font-style:italic;line-height:.9;text-align:center;text-shadow:0 3px 15px #d5a83b45}
+.legend-rating small{display:block;margin-top:5px;color:#bda76c;font-size:6px;font-style:normal;letter-spacing:1.5px}
+.legend-feature.is-selected{border-color:#f5dc8c;box-shadow:0 0 0 1px #e6c45b55,0 0 30px #d5af3740,inset 0 1px 0 #ffffff22}
+.legend-feature.is-selected #cr7-toggle{background:linear-gradient(105deg,#1d875d,#12503d);border-color:#70ddb3;color:#edfff8}
+.legend-feature.photo-unavailable .legend-photo{background:radial-gradient(circle at 50% 25%,#735823,#15191f 73%)}
+.legend-feature.photo-unavailable .legend-photo::before{content:"CR7";position:absolute;inset:0;display:grid;place-items:center;color:#f4d57c;font-size:35px;font-weight:1000;font-style:italic}
+.legend-feature.photo-unavailable .legend-photo img{display:none}
+.legend-credit{margin:-1px 0 9px;color:#6e8798;font-size:6px;font-weight:800;letter-spacing:.35px;text-align:right}
+.legend-credit a{color:#c7aa5b;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:620px){.legend-feature{grid-template-columns:78px minmax(0,1fr) 35px;gap:8px;min-height:105px;border-radius:11px}.legend-photo,.legend-photo img{min-height:105px}.legend-photo-number{font-size:43px;right:4px}.legend-copy{padding:7px 0}.legend-kicker{font-size:5px;letter-spacing:1.1px}.legend-copy h3{font-size:clamp(11px,3.8vw,16px)}.legend-subtitle{font-size:6px;letter-spacing:1.1px}.legend-stats{gap:7px;margin:5px 0;font-size:5px}.legend-stats b{font-size:10px}#cr7-toggle{padding:6px 7px;font-size:6px;letter-spacing:.35px}#cr7-status{font-size:4.7px;letter-spacing:.45px}.legend-rating{margin:9px 5px 0 0;font-size:20px}.legend-credit{font-size:5px;margin-bottom:6px}}

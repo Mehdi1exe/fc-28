@@ -14,3 +14,11 @@ https://models.codelove.in/models/sports-male-03/
 
 Rendering library:
 Three.js 0.188.0 — https://threejs.org/ — imported from jsDelivr using a pinned version.
+
+
+CR7 LEGEND CARD PHOTO
+- Cristiano Ronaldo in Al Nassr FC kit, photographed 19 September 2023.
+- Author: Mehrdad Esfahani / Student News Agency (SNN).
+- Source and licensing: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_playing_for_Al_Nassr_FC_against_Persepolis,_September_2023_(cropped).jpg
+- Attribution: Mehrdad Esfahani / SNN. The source page states reuse is permitted with attribution.
+- The image is loaded from upload.wikimedia.org and may be cached by the service worker after an online visit.

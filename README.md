@@ -1,6 +1,13 @@
-# FC 28 ULTIMATE — Real Human Player Engine 0.8
+# FC 28 ULTIMATE — Realism & CR7 Legends 0.9
 
 Fan-made browser football prototype. Not affiliated with EA SPORTS.
+
+## What changed in 0.9
+
+- Added a Ronaldo legend card based on the provided HTML/CSS concept.
+- Activating the card replaces the selected home team striker with Cristiano Ronaldo (#7, ST, prototype rating 99) and updates the team preview and in-match HUD.
+- Fixed GLB loading: the athlete files use `EXT_meshopt_compression`; `GLTFLoader` now receives Three.js `MeshoptDecoder`.
+- Service worker cache updated to 0.9 and can cache the Wikimedia card photo after its first online load.
 
 ## What changed in 0.8
 
@@ -20,6 +27,10 @@ Fan-made browser football prototype. Not affiliated with EA SPORTS.
 3. Commit to `main` and use `Settings → Pages → Deploy from a branch → main → /(root)`.
 4. Open the published site online once. The Three.js runtime and 3D player models are fetched and cached where supported. Close and reopen the installed app after the first successful load.
 5. If an old build remains visible, close the PWA and reload the GitHub Pages URL with a hard refresh.
+
+## CR7 legend card
+
+The card uses a photo of Cristiano Ronaldo in Al Nassr kit from 2023. The 99 overall value is a custom FC 28 fantasy rating, not an official EA rating. Selecting the card inserts Ronaldo as the home-team striker in this prototype. The portrait does not turn the generic 3D athlete into a photorealistic Ronaldo face model. Image attribution is documented in `THIRD_PARTY_ASSETS.md`.
 
 ## Controls
 

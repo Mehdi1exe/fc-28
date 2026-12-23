@@ -1,4 +1,4 @@
-const CACHE_NAME = "fc28-ultimate-v0.8.0";
+const CACHE_NAME = "fc28-ultimate-v0.9.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -37,7 +37,7 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  const externalAssetHost = url.hostname === "cdn.jsdelivr.net" || url.hostname === "models.codelove.in";
+  const externalAssetHost = url.hostname === "cdn.jsdelivr.net" || url.hostname === "models.codelove.in" || url.hostname === "upload.wikimedia.org";
   if (url.origin !== self.location.origin && !externalAssetHost) return;
 
   // For page navigation, prefer fresh HTML but keep the last working version offline.
@@ -60,7 +60,7 @@ self.addEventListener("fetch", event => {
     const cache = await caches.open(CACHE_NAME);
     try {
       const response = await fetch(request);
-      if (response && response.ok) await cache.put(request, response.clone());
+      if (response && (response.ok || response.type === "opaque")) await cache.put(request, response.clone());
       return response;
     } catch {
       return (await cache.match(request)) || Response.error();

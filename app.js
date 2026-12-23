@@ -337,13 +337,15 @@ const TEAM_CATALOG=[
   ["Kobel","TW",92,60,30,78],["Bensebaini","LV",87,75,55,78],["Schlotterbeck","IV",91,78,59,86],["Anton","IV",88,70,47,81],["Ryerson","RV",89,91,61,83],["Sabitzer","ZM",90,78,82,89],["Nmecha","ZM",88,82,75,84],["Brandt","ZM",92,79,88,93],["Adeyemi","LF",94,99,84,82],["Beier","RF",90,95,85,83],["Guirassy","ST",94,78,96,82]]}
 ];
 let selectedTeams=[TEAM_CATALOG[0],TEAM_CATALOG[1]];
+let selectedLegendRonaldo=false;
 const FORMATION_COORDS={
  "4-3-3":[[-16,-29],[-5,-32],[5,-32],[16,-29],[-13,-17],[0,-20],[13,-17],[-12,-7],[12,-7],[0,-2.8]],
  "4-2-3-1":[[-16,-29],[-5,-32],[5,-32],[16,-29],[-8,-18],[8,-18],[-14,-9],[0,-11],[14,-9],[0,-2.8]]
 };
 function makeTeam(team){
  const data=selectedTeams[team],coords=FORMATION_COORDS[data.formation]||FORMATION_COORDS["4-3-3"],roster=data.players;
- const fieldPlayers=roster.slice(1);
+ const fieldPlayers=roster.slice(1).map(player=>player.slice());
+ if(team===0&&selectedLegendRonaldo){fieldPlayers[9]=["Cristiano Ronaldo","ST",99,94,99,88,7];}
  const arr=coords.map((v,i)=>{
   const meta=fieldPlayers[i],z=team===0?v[1]:-v[1];
   const role=i<4?"DEF":(i<7?"MID":"FWD");
@@ -373,10 +375,20 @@ const modeNames={kickoff:"ANSTOSS",career:"KARRIERE",tournament:"TURNIER",traini
 const mainMenu=document.getElementById("main-menu"),modeLabel=document.getElementById("mode-label");
 const homeTeamSelect=document.getElementById("home-team-select"),awayTeamSelect=document.getElementById("away-team-select");
 function teamPreviewMarkup(team){
- const stars=team.players.slice(1).slice().sort((a,b)=>b[2]-a[2]).slice(0,3);
+ const roster=team.players.slice(1).map(player=>player.slice());
+ if(team===selectedTeams[0]&&selectedLegendRonaldo)roster[9]=["Cristiano Ronaldo","ST",99,94,99,88,7];
+ const stars=roster.slice().sort((a,b)=>b[2]-a[2]).slice(0,3);
  const starHtml=stars.map(p=>`<div class="team-star-row"><span>${p[0]}</span><b>${p[2]}</b></div>`).join("");
  const crestText=(team.id==="barca"||team.id==="psg"||team.id==="bayern"||team.id==="liverpool"||team.id==="arsenal")?"#ffffff":"#101c29";
  return `<div class="team-preview-head"><div class="team-crest" style="--crest:${team.badge};color:${crestText}">${team.short}</div><div class="team-preview-title"><strong>${team.name}</strong><small>${team.formation} · ${team.style}</small></div><div class="team-ovr"><b>${team.rating}</b><small>OVR</small></div></div><div class="team-stars-label">TOP-SPIELER</div><div class="team-stars">${starHtml}</div>`;
+}
+function updateLegendCardState(){
+ const card=document.getElementById("cr7-feature"),button=document.getElementById("cr7-toggle"),status=document.getElementById("cr7-status");
+ if(!card||!button||!status)return;
+ card.classList.toggle("is-selected",selectedLegendRonaldo);
+ button.setAttribute("aria-pressed",String(selectedLegendRonaldo));
+ button.textContent=selectedLegendRonaldo?"✓ CR7 IN DER STARTELF · ENTFERNEN":"CR7 ALS STÜRMER EINSETZEN";
+ status.textContent=selectedLegendRonaldo?`IN DER HEIMELF · #7 · ST · ${selectedTeams[0].short}`:"LEGENDEN-SLOT · NOCH NICHT IN DER STARTELF";
 }
 function updateTeamPicker(){
  if(!homeTeamSelect||!awayTeamSelect)return;
@@ -385,6 +397,7 @@ function updateTeamPicker(){
  homeTeamSelect.value=selectedTeams[0].id;awayTeamSelect.value=selectedTeams[1].id;
  document.getElementById("home-team-preview").innerHTML=teamPreviewMarkup(selectedTeams[0]);
  document.getElementById("away-team-preview").innerHTML=teamPreviewMarkup(selectedTeams[1]);
+ updateLegendCardState();
 }
 function updateMatchTeamLabels(){
  const home=selectedTeams[0],away=selectedTeams[1];
@@ -407,6 +420,10 @@ function bindTeamPicker(){
   if(selectedTeams[0].id===selectedTeams[1].id){selectedTeams[1]=TEAM_CATALOG[(TEAM_CATALOG.indexOf(next)+1)%TEAM_CATALOG.length];awayTeamSelect.value=selectedTeams[1].id;}
   updateTeamPicker();updateMatchTeamLabels();
  });
+ const cr7Button=document.getElementById("cr7-toggle");
+ if(cr7Button)cr7Button.addEventListener("click",()=>{selectedLegendRonaldo=!selectedLegendRonaldo;refreshTeams();updateTeamPicker();updateMatchTeamLabels();});
+ const cr7Image=document.querySelector("#cr7-feature .legend-photo img");
+ if(cr7Image)cr7Image.addEventListener("error",()=>document.getElementById("cr7-feature")?.classList.add("photo-unavailable"),{once:true});
  updateTeamPicker();updateMatchTeamLabels();
 }
 function showOverlay(title,sub,kind="pause"){

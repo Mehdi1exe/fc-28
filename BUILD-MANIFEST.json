@@ -1,22 +1,22 @@
 {
-  "version": "0.8.0",
-  "description": "Rigged 3D footballers, PBR stadium environment, stepped stands, camera scale conversion, GitHub Pages PWA.",
+  "version": "0.9.0",
+  "description": "CR7 legend player-card integration, selectable home striker, Meshopt decoder fix for rigged player GLBs, updated offline image cache.",
   "files": {
     ".nojekyll": {
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "README.md": {
-      "bytes": 2405,
-      "sha256": "d57fb63d65ff1882e19b5f267d92b3860055c73221fa38568cbffdf4a83b5a72"
+      "bytes": 3292,
+      "sha256": "6e7c5d1b1871eaaa75ff087bd6444a391b49b7209f281ab8988a38aab5bdf486"
     },
     "THIRD_PARTY_ASSETS.md": {
-      "bytes": 864,
-      "sha256": "9e2f37c5d6d817f8e053f832b921e6c1246ca7fc9aed584e2e18bfd25703fe46"
+      "bytes": 1400,
+      "sha256": "ccb627a4a652a56654e4c1d0f9119c071bd03c39b2022fe1696b6d0ef8cea0e7"
     },
     "app.js": {
-      "bytes": 71066,
-      "sha256": "5f3a37ec7b28858946aec8b980d1315f5e0adebf7ba81193cf745a7f8e0e6552"
+      "bytes": 72434,
+      "sha256": "496bf3984d829ede79238eef1176118d21d0c50c283497329f0d268a7f929a9c"
     },
     "icons/fc28.svg": {
       "bytes": 1403,
@@ -31,8 +31,8 @@
       "sha256": "6d0c77301d60da0c97f1a6b14ecaab0d0693a7ac7dea1eb8d6fa0c4bf1a660cb"
     },
     "index.html": {
-      "bytes": 9664,
-      "sha256": "73c15c1378beef6ead363f30c64abfd1a3922b5036ef9d2c80f2864158450cf2"
+      "bytes": 11244,
+      "sha256": "1cc12223945259d1aa9f13de126c5ba01e5db5bf04db16fbdbef4fa32a4ad76e"
     },
     "manifest.webmanifest": {
       "bytes": 824,
@@ -43,16 +43,16 @@
       "sha256": "f9f3cf40840c01c2c168cef0aec4a02660cb0db250767a7c03270e84550ad8fd"
     },
     "real-engine.js": {
-      "bytes": 31149,
-      "sha256": "ef9fa1364df1cec480b32dc3a433a55a6dc34a2d8bd5abffc297eba0ba880146"
+      "bytes": 31304,
+      "sha256": "771d275d5dc3ec656c2073f8caf0ff46be22999d44deb987389eaf25a0e260a2"
     },
     "style.css": {
-      "bytes": 25138,
-      "sha256": "2d1820d3aa2d602cac5dc9c5a7df6570c16a3794f19ca2a572d156ebd0ba4204"
+      "bytes": 29266,
+      "sha256": "e7fb762829a7c5ab55225e443327ff299533be39a80f439f8c30c208c5080192"
     },
     "sw.js": {
-      "bytes": 2214,
-      "sha256": "dfae2ff89e889739fac1ff56a1cdf5a229bef28a33dfa1cd3d7524e30dd9c0a7"
+      "bytes": 2289,
+      "sha256": "2ccf844f2e97d0e63e8344e583a26840843f2ec078dd4c39dd60b24b0af8e75a"
     },
     "textures/football-leather.jpg": {
       "bytes": 45052,

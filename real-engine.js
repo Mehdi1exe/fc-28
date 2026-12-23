@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/utils/SkeletonUtils.js';
 
 (() => {
@@ -388,7 +389,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const cacheKey = new Request(new URL(`./__fc28_${source.id}.glb`, location.href).href);
     if ('caches' in window) {
       try {
-        const cache = await caches.open('fc28-realism-assets-v0.8');
+        const cache = await caches.open('fc28-realism-assets-v0.9');
         const cached = await cache.match(cacheKey);
         if (cached) return await cached.arrayBuffer();
       } catch (err) { console.warn('FC 28 model-cache read:', err); }
@@ -398,7 +399,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const copy = response.clone();
     if ('caches' in window) {
       try {
-        const cache = await caches.open('fc28-realism-assets-v0.8');
+        const cache = await caches.open('fc28-realism-assets-v0.9');
         await cache.put(cacheKey, copy);
       } catch (err) { console.warn('FC 28 model-cache write:', err); }
     }
@@ -411,7 +412,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
   }
 
   function loadPlayerModels() {
-    const loader = new GLTFLoader();
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     return Promise.allSettled(MODEL_SOURCES.map(source => loadOneModel(loader, source)))
       .then(results => results.filter(result => result.status === 'fulfilled').map(result => result.value))
       .then(models => {
