@@ -60,7 +60,7 @@
   updateInstallButton();
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" }).then(registration => registration.update()).catch(error => {
         console.warn("FC 28: Offline-Speicherung konnte nicht aktiviert werden.", error);
       });
     });

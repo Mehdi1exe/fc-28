@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FC 28">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}</script>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/fc28.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -102,7 +103,7 @@
             <label class="difficulty-label" for="difficulty">GEGNER-SCHWIERIGKEIT
               <select id="difficulty"><option value="easy">AMATEUR</option><option value="normal" selected>PROFI</option><option value="hard">WELTKLASSE</option></select>
             </label>
-            <span class="menu-footnote">WASD / SHIFT / SPACE / F / E / J · AUCH MIT TOUCH</span>
+            <span class="menu-footnote">W VOR · A/D LINKS/RECHTS · PFEILE ZIELEN · SHIFT SPRINT · C KAMERA</span>
           </div>
         </div>
       </section>
@@ -116,9 +117,9 @@
     </section>
 
     <footer class="bottom-bar">
-      <div class="controls"><span><b>W A S D</b> BEWEGEN</span><span><b>SHIFT</b> SPRINT</span><span><b>SPACE</b> PASS</span><span><b>F</b> SCHUSS</span><span><b>E</b> TACKLE</span><span><b>J</b> SPRINGEN</span><span><b>C</b> KAMERA</span><span><b>ESC</b> PAUSE</span></div>
+      <div class="controls"><span><b>W / S</b> ZUM TOR / ZURÜCK</span><span><b>A / D</b> LINKS / RECHTS</span><span><b>SHIFT</b> SPRINT</span><span><b>SPACE</b> PASS</span><span><b>F</b> SCHUSS</span><span><b>← / →</b> ECKE ZIELEN</span><span><b>↑</b> HEBEN</span><span><b>C</b> KAMERA</span></div>
       <div class="match-actions"><button id="pass" type="button">↗ PASS <kbd>SPACE</kbd></button><button id="shoot" type="button" class="shoot-action">◉ SCHUSS <kbd>F</kbd></button><button id="pause" type="button">Ⅱ PAUSE</button></div>
-      <div class="copyright">FC 28 ULTIMATE <span>·</span> FAN-MADE FOOTBALL PROTOTYPE · REALISM UPDATE 0.5</div>
+      <div class="copyright">FC 28 ULTIMATE <span>·</span> FAN-MADE FOOTBALL PROTOTYPE · REAL HUMAN PLAYER ENGINE 0.8</div>
     </footer>
   </main>
   <script src="./app.js" defer></script>

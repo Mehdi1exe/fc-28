@@ -1,15 +1,15 @@
-const CACHE_NAME = "fc28-ultimate-v0.6.0";
+const CACHE_NAME = "fc28-ultimate-v0.8.0";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./app.js",
+  "./real-engine.js",
   "./style.css",
   "./pwa.js",
   "./manifest.webmanifest",
   "./icons/fc28.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
   "./textures/stadium-grass.jpg",
   "./textures/kit-knit.jpg",
   "./textures/skin-microdetail.jpg",
@@ -37,7 +37,8 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  const externalAssetHost = url.hostname === "cdn.jsdelivr.net" || url.hostname === "models.codelove.in";
+  if (url.origin !== self.location.origin && !externalAssetHost) return;
 
   // For page navigation, prefer fresh HTML but keep the last working version offline.
   if (request.mode === "navigate") {

@@ -1,30 +1,32 @@
-# FC 28 ULTIMATE — Realism & Camera Update 0.5
+# FC 28 ULTIMATE — Real Human Player Engine 0.8
 
-Fan-made WebGL football prototype. Not affiliated with EA SPORTS.
+Fan-made browser football prototype. Not affiliated with EA SPORTS.
 
-## Neuerungen in 0.5
-- Niedrigere, dynamische TV-Kamera mit Ballverfolgung und sanftem Schwenk/Zoom.
-- Drei Kamera-Presets: TV-Kamera, Pro-Kamera (hinter dem gesteuerten Spieler) und Weitwinkel. Umschalten per `C` oder über die Kamera-Schaltfläche.
-- Überarbeitete, menschenähnlichere 3D-Spielermodelle: geformter Oberkörper, getrennte Beine, Knie, Unterarme, Hände, Boots, Augen, Nase, Mund, Ohren, Haarvarianten und Bartvarianten.
-- Natürlichere Laufbewegung mit gegenläufigem Arm- und Beinschwung.
-- Bestehende Mannschaftsauswahl, Fouls, Sprünge, Freistöße, Elfmeter, Einwürfe, Eckbälle, Modi und PWA-Installation bleiben erhalten.
+## What changed in 0.8
 
-## GitHub Pages
-1. Repository öffnen.
-2. Inhalt dieses Ordners vollständig in den Repository-Root hochladen und alte Dateien ersetzen.
-3. `Settings → Pages → Deploy from a branch → main → /(root)` wählen.
-4. Seite neu laden. Falls die installierte App noch alte Dateien zeigt: App schließen, online erneut öffnen und einmal neu laden, damit der Service Worker `fc28-ultimate-v0.5.0` übernimmt.
+- Replaced the procedural capsule/sphere footballers with licensed, rigged GLB athlete models using PBR materials and skinned animation.
+- Loads up to three distinct athlete models (01, 02, 03) so the teams do not consist of identical primitive figures.
+- Uses compatible idle, walk, run, cheer and other animation clips available in the models.
+- Rebuilt the stadium stands as visible stepped terraces; spectator rows are no longer hidden inside solid concrete blocks.
+- The Three.js scene renders a full-size 105 × 68 m pitch and 7.32 × 2.44 m goals. Camera coordinates are converted from gameplay simulation units to real metres.
+- Broadcast, player and wide cameras remain available through `C` and the camera button.
+- Uses Three.js 0.188.0 through a pinned CDN import map.
+- GLB player assets are fetched on first online launch and cached in browser Cache Storage where the browser permits it.
 
-## Steuerung
-- `WASD`: bewegen · `SHIFT`: sprinten · `SPACE`: passen · `F`: schießen
-- `E`: Tackling · `J`: springen · `C`: Kamera wechseln · `ESC`: Pause
+## Publish to GitHub Pages
 
-## Hinweis zur Grafik
-Die Spielermodelle sind prozedural erzeugte WebGL-Meshes. Sie sind deutlich detaillierter und anatomischer als einfache Kugelfiguren, aber keine fotorealistischen 3D-Scans oder EA-FC-Spielermodelle. Für fotorealistische Menschen wären externe, lizenzierte, rigged 3D-Charaktermodelle und passende Animationsdateien erforderlich.
+1. Unzip the package.
+2. Replace the old repository root contents with every file from this folder, including `real-engine.js` and `THIRD_PARTY_ASSETS.md`.
+3. Commit to `main` and use `Settings → Pages → Deploy from a branch → main → /(root)`.
+4. Open the published site online once. The Three.js runtime and 3D player models are fetched and cached where supported. Close and reopen the installed app after the first successful load.
+5. If an old build remains visible, close the PWA and reload the GitHub Pages URL with a hard refresh.
 
+## Controls
 
-## Material- und Grafikpaket 0.6
+- `W/S`: forward/back · `A/D`: left/right · `SHIFT`: sprint
+- `SPACE`: pass · `F`: shoot · `←/→`: aim · `↑`: chip
+- `E`: tackle · `J`: jump · `C`: cycle camera · `ESC`: pause
 
-Das Update enthält fünf lokal gespeicherte, tatsächlich im WebGL-Shader verwendete Materialkarten: hochauflösende Rasenstruktur, Trikot-Gewebe, dezente Haut-Mikrostruktur, Stadion-Sitzmaterial und Ballleder. Die Dateien werden vom Service Worker mit in den Offline-Cache aufgenommen. Es werden keine externen CDN-Assets benötigt.
+## Graphics truthfully
 
-Für die Texturen wurde ein triplanares Mapping eingesetzt, damit auch die prozeduralen 3D-Meshes ohne zusätzliche UV-Daten sichtbare Oberflächenstruktur erhalten.
+This version uses full rigged 3D athlete characters with embedded textures and animation support rather than the previous home-built primitive figures. The source models are optimized low-poly real-time assets, not photogrammetry scans or photoreal EA FC player scans. This is a material visual upgrade, but it does not claim to match EA FC 27's proprietary character models, motion capture, lighting, or production assets. The game package stays compact because the Three.js runtime and GLB model files are downloaded separately and cached by the browser.
