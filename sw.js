@@ -1,4 +1,4 @@
-const CACHE_NAME = "fc28-ultimate-v2.1.0";
+const CACHE_NAME = "fc28-ultimate-v0.4.0";
 const APP_SHELL = [
   "./",
   "./index.html",

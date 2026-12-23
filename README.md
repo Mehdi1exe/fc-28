@@ -63,3 +63,16 @@ Auf Touch-Geräten erscheinen ein virtueller Stick sowie Aktionsbuttons.
 - Service-Worker-Cache aktualisiert auf `fc28-ultimate-v2.1.0`.
 
 **Kader-Hinweis:** Spielerliste und Ratings sind eigens erstellte Fantasy-Daten für diesen Fan-Prototyp. Sie sind weder verifizierte Live-Kader noch offizielle EA-Wertungen.
+
+
+## Update 0.4 — Fouls, Standards & Maßstab
+
+- Regelmaß des Spielfelds: 68 × 105 Meter; Tore: 7,32 × 2,44 Meter. Die Spielkoordinaten werden beim Rendering auf diese Maße abgebildet.
+- Fouls bei Zweikämpfen mit Fall-/Grätschenpose und Schiedsrichter-Neustart. Fouls im Strafraum geben einen Elfmeter, außerhalb einen Freistoß.
+- Weitere Spielunterbrechungen: Einwurf, Eckball und Abstoß nach Ausball.
+- Sprunganimation über `J` am PC und einen eigenen `JUMP`-Button auf Touch-Geräten; Spieler springen auch auf hohe Bälle.
+- Spieler haben unterschiedliche Gesichter, Hauttöne, Frisur-Silhouetten, Körperproportionen, Trikots, Nummern und Torwart-Ausrüstung.
+- Neu gerahmte Broadcast-Kamera für schmale Landscape-Displays, damit das ganze Spielfeld sichtbar bleibt.
+- Service-Worker-Cache aktualisiert auf `fc28-ultimate-v0.4.0`.
+
+Die Spielermodelle sind prozedurale Low-Poly-Modelle und keine lizenzierten fotorealistischen EA-FC-Spielermodelle.

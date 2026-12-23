@@ -48,6 +48,12 @@
         <div class="player-main"><span class="player-avatar">10</span><div><strong id="playerName">BLUE · PLAYMAKER</strong><small>CAM · ATTACKING MIDFIELDER</small></div></div>
         <div class="stamina-label"><span>ENERGY</span><b id="staminaValue">100%</b></div><div class="stamina-track"><div class="stamina-fill" id="staminaFill"></div></div>
       </div>
+      <section id="setpiece-panel" aria-live="polite" aria-label="Spielunterbrechung und Standardsituation">
+        <div class="setpiece-kicker">SCHIEDSRICHTER-ENTSCHEIDUNG</div>
+        <div id="setpiece-title" class="setpiece-title">FREISTOSS</div>
+        <p id="setpiece-copy" class="setpiece-copy">Der Ball ist bereit. F zum Ausführen.</p>
+        <button id="take-setpiece" type="button">STANDARD AUSFÜHREN · F</button>
+      </section>
       <div id="event-toast" class="event-toast">GREAT PASS</div>
       <div id="goal-celebration" class="goal-celebration"><div class="goal-kicker">EUROPEAN NIGHT</div><div class="goal-main">GOOOOOOL!</div><div class="goal-sub">WHAT A FINISH</div></div>
 
@@ -55,6 +61,7 @@
         <div id="joystick" aria-label="Spieler bewegen"><div class="joystick-ring"></div><div id="joystick-knob"></div></div>
         <div id="touch-buttons">
           <button type="button" data-touch-action="sprint" class="touch-sprint">SPRINT</button>
+          <button type="button" data-touch-action="jump" class="touch-jump">JUMP</button>
           <button type="button" data-touch-action="tackle" class="touch-tackle">TACKLE</button>
           <button type="button" data-touch-action="pass" class="touch-pass">PASS</button>
           <button type="button" data-touch-action="shoot" class="touch-shoot">SHOOT</button>
@@ -94,7 +101,7 @@
             <label class="difficulty-label" for="difficulty">GEGNER-SCHWIERIGKEIT
               <select id="difficulty"><option value="easy">AMATEUR</option><option value="normal" selected>PROFI</option><option value="hard">WELTKLASSE</option></select>
             </label>
-            <span class="menu-footnote">WASD / SHIFT / SPACE / F / E · AUCH MIT TOUCH</span>
+            <span class="menu-footnote">WASD / SHIFT / SPACE / F / E / J · AUCH MIT TOUCH</span>
           </div>
         </div>
       </section>
@@ -108,9 +115,9 @@
     </section>
 
     <footer class="bottom-bar">
-      <div class="controls"><span><b>W A S D</b> BEWEGEN</span><span><b>SHIFT</b> SPRINT</span><span><b>SPACE</b> PASS</span><span><b>F</b> SCHUSS</span><span><b>E</b> TACKLE</span><span><b>ESC</b> PAUSE</span></div>
+      <div class="controls"><span><b>W A S D</b> BEWEGEN</span><span><b>SHIFT</b> SPRINT</span><span><b>SPACE</b> PASS</span><span><b>F</b> SCHUSS</span><span><b>E</b> TACKLE</span><span><b>J</b> SPRINGEN</span><span><b>ESC</b> PAUSE</span></div>
       <div class="match-actions"><button id="pass" type="button">↗ PASS <kbd>SPACE</kbd></button><button id="shoot" type="button" class="shoot-action">◉ SCHUSS <kbd>F</kbd></button><button id="pause" type="button">Ⅱ PAUSE</button></div>
-      <div class="copyright">FC 28 ULTIMATE <span>·</span> FAN-MADE FOOTBALL PROTOTYPE · BUILD 0.2</div>
+      <div class="copyright">FC 28 ULTIMATE <span>·</span> FAN-MADE FOOTBALL PROTOTYPE · BUILD 0.3</div>
     </footer>
   </main>
   <script src="./app.js" defer></script>

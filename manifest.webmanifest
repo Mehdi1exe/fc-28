@@ -2,7 +2,7 @@
   "id": "./",
   "name": "FC 28 ULTIMATE – 3D Football",
   "short_name": "FC 28",
-  "description": "Eigenständiger 3D-Fußball-Prototyp mit sechs Spielmodi, Touch-Steuerung und Offline-App.",
+  "description": "Eigenständiger 3D-Fußball-Prototyp mit Fouls, Sprüngen, Freistößen, Elfmetern, Einwürfen, Eckbällen und maßstäblichem 68 x 105m Spielfeld.",
   "lang": "de-DE",
   "start_url": "./",
   "scope": "./",

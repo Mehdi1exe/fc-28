@@ -45,3 +45,15 @@
 @media(max-width:900px){.team-selection{gap:7px;margin:10px 0 5px}.team-pick-card{padding:9px}.team-selection-note{font-size:5px;margin-bottom:8px}}
 @media(max-width:620px){.team-selection{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:5px;margin:9px 0 4px}.team-pick-card{padding:7px;border-radius:10px}.team-pick-label{font-size:6px;letter-spacing:1px;margin-bottom:5px}.team-pick-label b{font-size:5px;padding:3px 5px}.team-pick-card select{padding:7px 5px;font-size:8px;letter-spacing:.2px}.team-preview{margin-top:6px}.team-crest{flex-basis:28px;width:28px;height:28px;border-radius:8px;font-size:7px}.team-preview-head{gap:5px}.team-preview-title strong{font-size:7px;letter-spacing:.25px}.team-preview-title small{font-size:5px;letter-spacing:0}.team-ovr{flex-basis:30px;width:30px;height:30px;border-radius:7px}.team-ovr b{font-size:14px}.team-ovr small{font-size:5px}.team-stars-label{font-size:5px;margin:6px 0 3px}.team-stars{gap:3px}.team-star-row{padding:4px 3px;font-size:5px;gap:2px}.team-star-row b{font-size:6px}.versus-mark{width:30px;height:30px;font-size:8px}.team-selection-note{font-size:4px;letter-spacing:.55px;margin-bottom:7px}}
 @media(max-height:520px) and (orientation:landscape){.team-selection{margin:5px 0 2px}.team-pick-card{padding:6px}.team-preview{margin-top:4px}.team-stars-label{margin:4px 0 2px}.team-selection-note{margin-bottom:4px}.team-star-row{padding:3px}}
+
+
+/* FC 28 0.3 — referee calls, set pieces and full-pitch broadcast camera */
+#setpiece-panel{position:absolute;z-index:8;left:50%;bottom:clamp(16px,4.5vw,52px);transform:translate(-50%,18px) scale(.97);width:min(92%,370px);padding:14px 18px;border:1px solid #e8c66b88;border-radius:15px;background:linear-gradient(145deg,#172b3bed,#07131ff5);box-shadow:0 16px 42px #000b,0 0 28px #e6b84a22;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;backdrop-filter:blur(14px)}
+#setpiece-panel.active{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
+.setpiece-kicker{color:#e5c777;font-size:7px;letter-spacing:2.4px;font-weight:1000}
+.setpiece-title{margin-top:5px;color:#fff;font-size:clamp(19px,3vw,27px);font-weight:1000;letter-spacing:1.5px;font-style:italic;text-shadow:0 4px 18px #000}
+.setpiece-copy{margin:5px 0 10px;color:#a8c2d0;font-size:9px;font-weight:800;letter-spacing:.5px}
+#take-setpiece{border:1px solid #e4c36e;border-radius:9px;padding:9px 15px;background:linear-gradient(180deg,#9d782d,#574019);color:#fff8df;font-size:9px;font-weight:1000;letter-spacing:1px;cursor:pointer;box-shadow:0 5px 15px #0007}
+#touch-buttons{grid-template-rows:repeat(3,clamp(40px,7vw,52px))}
+#touch-buttons .touch-jump{background:linear-gradient(180deg,#387b91,#173e51);border-color:#8ad9ee}
+@media(max-width:620px){#setpiece-panel{bottom:calc(12px + clamp(100px,29vw,126px));width:min(88%,300px);padding:10px 12px}.setpiece-kicker{font-size:6px}.setpiece-title{font-size:19px}.setpiece-copy{font-size:7px;margin:4px 0 7px}#take-setpiece{padding:7px 10px;font-size:8px}}
