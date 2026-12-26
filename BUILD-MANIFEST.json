@@ -1,13 +1,15 @@
 {
-  "version": "1.2.0",
-  "description": "Expanded 4-3-3 and 4-2-3-1 formations, kit overlays for both teams, procedural player movement fallback, same-team spacing and full-pitch elevated cameras.",
+  "version": "1.3.1",
+  "description": "1000 x 1000 m Arcade Mega Field, exakt dreifach vergrößerter Ball, menschlich große Spieler, korrekte Mega-Feld-Tore und Strafen, overhead mega-field camera and PWA.",
   "pitch_meters": {
-    "length": 105,
-    "width": 68
+    "length": 1000,
+    "width": 1000,
+    "type": "arcade mega-field"
   },
   "goal_meters": {
     "width": 7.32,
-    "height": 2.44
+    "height": 2.44,
+    "location": "at each 1000m pitch end"
   },
   "player_count": {
     "home": 11,
@@ -19,20 +21,24 @@
   },
   "same_team_minimum_gap_meters": 2.8,
   "camera": {
-    "tv_eye_m": [
-      -116,
-      78,
-      0
-    ],
     "wide_eye_m": [
-      -120,
-      82,
+      0,
+      1050,
       0
     ],
-    "desktop_reference_vertical_fov_degrees": 21.1,
-    "reference_viewport_aspect": 2.92,
-    "ball_tracking_fraction": 0.1,
-    "framing": "Four regulation-pitch corners stay inside the desktop viewport; the pitch occupies most of the game frame."
+    "wide_target_m": [
+      0,
+      0,
+      0
+    ],
+    "wide_up": [
+      0,
+      0,
+      -1
+    ],
+    "far_clip_m": 3500,
+    "desktop_fov_degrees": 53.6,
+    "framing": "Top-down 16:9 and ultrawide camera fits the complete 1000m square pitch vertically."
   },
   "player_kit": {
     "layers": [
@@ -71,8 +77,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6399,
-      "sha256": "38dd487f3049d233e32b4d080f6cd97677c3f3b2642d5a5c386da41257237d78"
+      "bytes": 1429,
+      "sha256": "76deba2715e96e4ee773ccc5ab24e292ef6f3c1e1391a8cb1c2dba7cfbecc1ce"
     },
     {
       "path": "THIRD_PARTY_ASSETS.md",
@@ -81,8 +87,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 73985,
-      "sha256": "c4aba5ab042d62415c02b7423739d1b9d3878dbf96d8f8185a94f6aea4f9b3fb"
+      "bytes": 76673,
+      "sha256": "a1381a78e67dfc572bb0e5ba4325519389c5deef3b3a57371a7724c83bfae626"
     },
     {
       "path": "icons/fc28.svg",
@@ -101,13 +107,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 11267,
-      "sha256": "f3964c1b08ce1c8a43ec1240a68265310b77f58f388e6171d5c142a44437d074"
+      "bytes": 11288,
+      "sha256": "2f31238611e63c34d268c1472fe6d1629411e1b6eb1ab4dc9117350ae0dc3dad"
     },
     {
       "path": "manifest.webmanifest",
-      "bytes": 897,
-      "sha256": "b1941787a6ef4bf7b56bbcdb5c769dd104f0db19d56ebd57069433c1c6d1675e"
+      "bytes": 829,
+      "sha256": "77f4c441a41c79132a8bfce85dfb6e2448598c4f65c8b97cd369a65249357b40"
     },
     {
       "path": "pwa.js",
@@ -116,8 +122,8 @@
     },
     {
       "path": "real-engine.js",
-      "bytes": 41183,
-      "sha256": "4d1bb4ed624c622b82e19a639c523ed71901c5f645b8ec8ff4bda90bfb50fd68"
+      "bytes": 41650,
+      "sha256": "b7b996d8ba5b4fbfa7be9d55361c87e52e1a1182383e819b67779d9e55bc275e"
     },
     {
       "path": "style.css",
@@ -127,7 +133,7 @@
     {
       "path": "sw.js",
       "bytes": 2298,
-      "sha256": "da6a8e22a79ec354b95b9b7b85f725ba7769a8f4f3c74862d770eba836afa2af"
+      "sha256": "d8a1180a0be2291fd325f201b9d069598ee3be6cfd9e5ee96a098c3336a8b9e9"
     },
     {
       "path": "textures/football-leather.jpg",
@@ -154,5 +160,28 @@
       "bytes": 50113,
       "sha256": "d87cdb5b2f368346712a0bd92b22140cde3bd59e2eed15ef3ddeff5e46d74ba1"
     }
-  ]
+  ],
+  "name": "FC 28 ULTIMATE Mega Field",
+  "worldPitch": {
+    "widthMeters": 1000,
+    "lengthMeters": 1000,
+    "mode": "arcade-mega-field"
+  },
+  "ballRadiusMeters": {
+    "fallback": 0.36,
+    "threeJs": 0.345,
+    "multiplier": 3
+  },
+  "release": "1.3.1",
+  "pitch": {
+    "widthMeters": 1000,
+    "lengthMeters": 1000,
+    "type": "arcade mega-field"
+  },
+  "ball": {
+    "radiusMeters": 0.36,
+    "threeJsRadiusMeters": 0.345,
+    "scaleComparedToPrevious": 3
+  },
+  "pwaCache": "fc28-ultimate-v1.3.1"
 }

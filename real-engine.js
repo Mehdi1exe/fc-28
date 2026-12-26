@@ -19,8 +19,8 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     { id: 'athlete-02', url: 'https://models.codelove.in/models/sports-male-02.glb' },
     { id: 'athlete-03', url: 'https://models.codelove.in/models/sports-male-03.glb' }
   ];
-  const FIELD_W = 68;
-  const FIELD_L = 105;
+  const FIELD_W = 1000;
+  const FIELD_L = 1000;
   const SRC_W = 52;
   const SRC_L = 84;
   const sx = FIELD_W / SRC_W;
@@ -153,7 +153,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const goal = new THREE.Group();
     const metal = new THREE.MeshStandardMaterial({ color: 0xf5f6f1, metalness: .35, roughness: .3 });
     const netMat = new THREE.LineBasicMaterial({ color: 0xe9f1f1, transparent: true, opacity: .48 });
-    const z = sign * 52.5;
+    const z = sign * (FIELD_L / 2);
     const back = sign * 2.35;
     const postR = .075;
     for (const x of [-3.66, 3.66]) {
@@ -186,9 +186,9 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const stadium = new THREE.Group();
     const concrete = new THREE.MeshStandardMaterial({ color: 0x182936, roughness: .88, metalness: .08 });
     const deepConcrete = new THREE.MeshStandardMaterial({ color: 0x0b1722, roughness: .94 });
-    const seatGeo = new THREE.BoxGeometry(.30, .20, .42);
-    const bodyGeo = new THREE.CapsuleGeometry(.064, .22, 3, 6);
-    const headGeo = new THREE.SphereGeometry(.055, 8, 6);
+    const seatGeo = new THREE.BoxGeometry(.52, .22, .58);
+    const bodyGeo = new THREE.CapsuleGeometry(.085, .27, 3, 6);
+    const headGeo = new THREE.SphereGeometry(.075, 8, 6);
     const seatMat = new THREE.MeshStandardMaterial({ color: 0x1d3850, roughness: .82 });
     const crowdMaterials = [
       new THREE.MeshStandardMaterial({ color: 0x275f8a, roughness: .88 }),
@@ -198,59 +198,58 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
       new THREE.MeshStandardMaterial({ color: 0x172b3b, roughness: .9 }),
       new THREE.MeshStandardMaterial({ color: 0x438263, roughness: .9 })
     ];
-    // Stepped terraces leave every spectator row visible instead of hiding it inside solid blocks.
+    const halfW = FIELD_W / 2, halfL = FIELD_L / 2;
+    const rows = rowsForStands();
+    // Long stepped sideline stands surround the entire one-kilometre touchlines.
     for (const side of [-1, 1]) {
-      for (let r = 0; r < rowsForStands(); r++) {
-        const x = side * (37.5 + r * .78);
+      for (let r = 0; r < rows; r++) {
+        const x = side * (halfW + 12 + r * 1.35);
         const y = 2.58 + r * .91;
-        addBox(stadium, x, y, 0, .92, .30, 121, concrete);
-        addBox(stadium, x - side * .30, y + .18, 0, .12, .10, 120, deepConcrete);
+        addBox(stadium, x, y, 0, 1.15, .30, halfL + 18, concrete);
+        addBox(stadium, x - side * .34, y + .18, 0, .12, .10, halfL + 17, deepConcrete);
       }
-      // Low outer retaining wall: keep the stadium open instead of a tall black concrete block.
-      addBox(stadium, side * 51.0, 7.0, 0, 1.6, 14, 126, deepConcrete);
-      addBox(stadium, side * 49.8, 24.9, 0, 2.8, .8, 128, deepConcrete);
+      addBox(stadium, side * (halfW + 34), 7.0, 0, 1.6, 14, FIELD_L + 72, deepConcrete);
+      addBox(stadium, side * (halfW + 32.5), 24.9, 0, 2.8, .8, FIELD_L + 76, deepConcrete);
     }
+    // Matching end stands, still low enough for the overhead mega-field camera.
     for (const sign of [-1, 1]) {
-      for (let r = 0; r < rowsForStands(); r++) {
-        const z = sign * (54.5 + r * .73);
+      for (let r = 0; r < rows; r++) {
+        const z = sign * (halfL + 12 + r * 1.35);
         const y = 2.50 + r * .88;
-        addBox(stadium, 0, y, z, 91, .30, .88, concrete);
-        addBox(stadium, 0, y + .18, z - sign * .29, 90, .10, .12, deepConcrete);
+        addBox(stadium, 0, y, z, halfW + 18, .30, 1.15, concrete);
+        addBox(stadium, 0, y + .18, z - sign * .34, halfW + 17, .10, .12, deepConcrete);
       }
-      // Keep the goal-end facade low enough that elevated broadcast cameras see the pitch clearly.
-      addBox(stadium, 0, 6.5, sign * 67.0, 96, 13, 1.5, deepConcrete);
-      addBox(stadium, 0, 24.0, sign * 65.0, 98, .8, 3.2, deepConcrete);
+      addBox(stadium, 0, 6.5, sign * (halfL + 34), FIELD_W + 72, 13, 1.5, deepConcrete);
+      addBox(stadium, 0, 24.0, sign * (halfL + 32), FIELD_W + 76, .8, 3.2, deepConcrete);
     }
 
     let seed = 44;
     const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     const crowdPoints = [];
-    const addRow = (x, y, z, axis, count) => {
+    const addRow = (x, y, z, axis, count, span) => {
       for (let j = 0; j < count; j++) {
-        const along = (j - (count - 1) / 2) * .69 + (rnd() - .5) * .16;
+        const along = (j / Math.max(1, count - 1) - .5) * span + (rnd() - .5) * .22;
         const lift = (rnd() - .5) * .08;
         const color = Math.floor(rnd() * crowdMaterials.length);
-        crowdPoints.push({ x: x + (axis === 'x' ? along : (rnd() - .5) * .12), y: y + lift, z: z + (axis === 'z' ? along : (rnd() - .5) * .12), color });
+        crowdPoints.push({ x: x + (axis === 'x' ? along : (rnd() - .5) * .16), y: y + lift, z: z + (axis === 'z' ? along : (rnd() - .5) * .16), color });
       }
     };
     const compact = (innerWidth || 1200) < 800;
-    const rows = rowsForStands();
+    const sideCount = Math.ceil((FIELD_L + 18) / (compact ? 2.1 : 1.65));
+    const endCount = Math.ceil((FIELD_W + 18) / (compact ? 2.1 : 1.65));
     for (const side of [-1, 1]) {
       for (let r = 0; r < rows; r++) {
-        const x = side * (37.5 + r * .78);
-        const y = 3.2 + r * .91;
-        addRow(x, y, 0, 'z', compact ? 118 : 156);
+        const x = side * (halfW + 12 + r * 1.35);
+        addRow(x, 3.2 + r * .91, 0, 'z', sideCount, FIELD_L + 18);
       }
     }
     for (const sign of [-1, 1]) {
       for (let r = 0; r < rows; r++) {
-        const z = sign * (54.5 + r * .73);
-        const y = 3.1 + r * .88;
-        addRow(0, y, z, 'x', compact ? 88 : 118);
+        const z = sign * (halfL + 12 + r * 1.35);
+        addRow(0, 3.1 + r * .88, z, 'x', endCount, FIELD_W + 18);
       }
     }
 
-    // Seat and crowd instances keep the stadium detailed without thousands of draw calls.
     const total = crowdPoints.length;
     const seatMesh = new THREE.InstancedMesh(seatGeo, seatMat, total);
     const bodyMeshes = crowdMaterials.map(m => new THREE.InstancedMesh(bodyGeo, m, total));
@@ -272,60 +271,51 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
       const body = bodyMeshes[c], head = headMeshes[c];
       for (const p of posBy[c]) {
         dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(0, (rnd() - .5) * .22, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); body.setMatrixAt(p.idx, dummy.matrix);
-        dummy.position.set(p.x, p.y + .19, p.z); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); head.setMatrixAt(p.idx, dummy.matrix);
+        dummy.position.set(p.x, p.y + .22, p.z); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); head.setMatrixAt(p.idx, dummy.matrix);
       }
       body.count = countBy[c]; head.count = countBy[c];
       body.instanceMatrix.needsUpdate = true; head.instanceMatrix.needsUpdate = true;
       stadium.add(body, head);
     }
 
-    // LED advertising ring and roof trusses.
     const adBlue = new THREE.MeshStandardMaterial({ color: 0x063d69, emissive: 0x087dc4, emissiveIntensity: 1.25, roughness: .44 });
     const adRed = new THREE.MeshStandardMaterial({ color: 0x61232d, emissive: 0xc52e3e, emissiveIntensity: 1.1, roughness: .48 });
     for (const side of [-1, 1]) {
-      addBox(stadium, side * 35.1, .72, 0, .48, .85, 104, adBlue);
-      addBox(stadium, side * 35.1, .72, -17, .5, .82, 34, adRed);
-      addBox(stadium, side * 35.1, .72, 17, .5, .82, 34, adBlue);
-      for (let i = -4; i <= 4; i++) {
-        addBox(stadium, side * (42.5 + i * .38), 22.8 + i * .12, 0, .22, .30, 118, deepConcrete);
-      }
+      addBox(stadium, side * (halfW + 1.5), .72, 0, .48, .85, FIELD_L + 2, adBlue);
+      addBox(stadium, side * (halfW + 1.5), .72, -FIELD_L * .17, .5, .82, FIELD_L * .34, adRed);
+      addBox(stadium, side * (halfW + 1.5), .72, FIELD_L * .17, .5, .82, FIELD_L * .34, adBlue);
+      for (let i = -4; i <= 4; i++) addBox(stadium, side * (halfW + 22 + i * .38), 22.8 + i * .12, 0, .22, .30, FIELD_L + 18, deepConcrete);
     }
-    for (const sign of [-1, 1]) {
-      addBox(stadium, 0, .72, sign * 53.2, 68, .85, .48, adBlue);
-    }
+    for (const sign of [-1, 1]) addBox(stadium, 0, .72, sign * (halfL + 1.5), FIELD_W + 2, .85, .48, adBlue);
 
-    // Roof lips, trusses and floodlight decks.
     const roofMat = new THREE.MeshStandardMaterial({ color: 0x111f2a, roughness: .74, metalness: .26 });
     const beamMat = new THREE.MeshStandardMaterial({ color: 0x51616d, roughness: .48, metalness: .6 });
     for (const side of [-1, 1]) {
-      addBox(stadium, side * 48.5, 27.1, 0, 7, .85, 128, roofMat, 0, 0, side * -.08);
-      for (let z = -54; z <= 54; z += 18) {
-        addBox(stadium, side * 44.6, 25.3, z, .28, 4.8, .28, beamMat, 0, 0, side * .14);
-      }
+      addBox(stadium, side * (halfW + 31), 27.1, 0, 7, .85, FIELD_L + 74, roofMat, 0, 0, side * -.08);
+      for (let z = -halfL - 30; z <= halfL + 30; z += 125) addBox(stadium, side * (halfW + 27), 25.3, z, .28, 4.8, .28, beamMat, 0, 0, side * .14);
     }
-    for (const sign of [-1, 1]) addBox(stadium, 0, 26.4, sign * 66, 98, .8, 7, roofMat, sign * .07, 0, 0);
-
+    for (const sign of [-1, 1]) addBox(stadium, 0, 26.4, sign * (halfL + 32), FIELD_W + 74, .8, 7, roofMat, sign * .07, 0, 0);
     return stadium;
   }
 
   function buildLights(scene) {
     scene.add(new THREE.HemisphereLight(0xcbeaff, 0x243b2c, 1.35));
     const key = new THREE.DirectionalLight(0xfff0d9, 3.0);
-    key.position.set(-38, 68, -24); key.castShadow = true;
+    key.position.set(-FIELD_W * .36, FIELD_W * .72, -FIELD_L * .24); key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
-    key.shadow.camera.left = -78; key.shadow.camera.right = 78;
-    key.shadow.camera.top = 86; key.shadow.camera.bottom = -86;
-    key.shadow.camera.near = 1; key.shadow.camera.far = 180;
+    key.shadow.camera.left = -FIELD_W * .62; key.shadow.camera.right = FIELD_W * .62;
+    key.shadow.camera.top = FIELD_L * .62; key.shadow.camera.bottom = -FIELD_L * .62;
+    key.shadow.camera.near = 1; key.shadow.camera.far = 2500;
     key.shadow.bias = -0.00025; key.shadow.normalBias = .025;
     scene.add(key);
     const fill = new THREE.DirectionalLight(0x83baff, 1.0);
-    fill.position.set(48, 34, 28); scene.add(fill);
-    for (const x of [-46, 46]) for (const z of [-59, 59]) {
-      const spot = new THREE.SpotLight(0xd8efff, 1650, 155, Math.PI / 4.0, .72, 1.25);
-      spot.position.set(x, 30, z);
-      spot.target.position.set(x * .52, 0, z * .5);
+    fill.position.set(FIELD_W * .48, FIELD_W * .42, FIELD_L * .30); scene.add(fill);
+    for (const x of [-1, 1].map(s => s * (FIELD_W / 2 + 38))) for (const z of [-1, 1].map(s => s * (FIELD_L / 2 + 38))) {
+      const spot = new THREE.SpotLight(0xd8efff, 5200, 1850, Math.PI / 4.0, .72, 1.25);
+      spot.position.set(x, 190, z);
+      spot.target.position.set(x * .52, 0, z * .52);
       spot.castShadow = false; scene.add(spot, spot.target);
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(2.4, .45, .8), new THREE.MeshStandardMaterial({ color: 0xd4e7f2, emissive: 0xa2d7ff, emissiveIntensity: 2.4, roughness: .35 }));
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(12, 2.25, 4), new THREE.MeshStandardMaterial({ color: 0xd4e7f2, emissive: 0xa2d7ff, emissiveIntensity: 2.4, roughness: .35 }));
       deck.position.copy(spot.position); deck.lookAt(spot.target.position); scene.add(deck);
     }
   }
@@ -334,16 +324,16 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const group = new THREE.Group();
     const white = new THREE.MeshStandardMaterial({ color: 0xf4f5ee, roughness: .46, metalness: 0 });
     const black = new THREE.MeshStandardMaterial({ color: 0x10151a, roughness: .68 });
-    const sphere = new THREE.Mesh(new THREE.SphereGeometry(.115, 32, 24), white);
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(.345, 32, 24), white);
     sphere.castShadow = true; sphere.receiveShadow = true; group.add(sphere);
     // Small black panels give the ball a real football silhouette even without a remote texture.
-    const patchGeo = new THREE.CircleGeometry(.034, 5);
+    const patchGeo = new THREE.CircleGeometry(.102, 5);
     for (let i = 0; i < 12; i++) {
       const phi = Math.acos(1 - 2 * (i + .5) / 12);
       const theta = Math.PI * (1 + Math.sqrt(5)) * i;
       const n = new THREE.Vector3(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
       const patch = new THREE.Mesh(patchGeo, black);
-      patch.position.copy(n.clone().multiplyScalar(.113)); patch.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); group.add(patch);
+      patch.position.copy(n.clone().multiplyScalar(.339)); patch.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); group.add(patch);
     }
     return group;
   }
@@ -719,10 +709,10 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
   function initScene() {
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x071723);
-    scene.fog = new THREE.FogExp2(0x0a1c29, .00145);
+    scene.fog = new THREE.FogExp2(0x0a1c29, .00010);
     scene.environment = makeStadiumEnvironment();
     scene.environmentIntensity = .62;
-    camera = new THREE.PerspectiveCamera(56, 1, .1, 320);
+    camera = new THREE.PerspectiveCamera(56, 1, .1, 3500);
     buildLights(scene);
 
     fieldGroup = buildPitch(); scene.add(fieldGroup);
@@ -730,20 +720,20 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
 
     // External pitch apron and tunnel-level floor.
     // A compact service apron frames the stadium without becoming a giant dark foreground slab.
-    const apron = new THREE.Mesh(new THREE.PlaneGeometry(132, 160), new THREE.MeshStandardMaterial({ color: 0x172733, roughness: .98 }));
+    const apron = new THREE.Mesh(new THREE.PlaneGeometry(FIELD_W + 180, FIELD_L + 180), new THREE.MeshStandardMaterial({ color: 0x172733, roughness: .98 }));
     apron.rotation.x = -Math.PI / 2; apron.position.y = -.12; apron.receiveShadow = true; scene.add(apron);
 
     // Broadcast tunnel and corner service structures.
     const tunnelMat = new THREE.MeshStandardMaterial({ color: 0x142d3c, roughness: .8, metalness: .18 });
     for (const sign of [-1, 1]) {
-      addBox(scene, 0, .9, sign * 57.5, 8.5, 1.7, 2.3, tunnelMat);
-      addBox(scene, sign * 37.5, 1.3, 0, 1.2, 2.6, 4.5, tunnelMat);
+      addBox(scene, 0, .9, sign * (FIELD_L / 2 + 12), 34, 6.8, 9.2, tunnelMat);
+      addBox(scene, sign * (FIELD_W / 2 + 12), 1.3, 0, 4.8, 10.4, 18, tunnelMat);
     }
 
     ballMesh = createBall(); scene.add(ballMesh);
 
     // Invisible shadow catcher lets rigged players cast believable ground shadows over the existing pitch.
-    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(68, 105), new THREE.ShadowMaterial({ color: 0x07120e, opacity: .29 }));
+    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(FIELD_W, FIELD_L), new THREE.ShadowMaterial({ color: 0x07120e, opacity: .29 }));
     shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = .028; shadowPlane.receiveShadow = true; scene.add(shadowPlane);
 
     renderer = new THREE.WebGLRenderer({ canvas: playerCanvas, alpha: false, antialias: true, powerPreference: 'high-performance', stencil: false, depth: true });
@@ -774,6 +764,8 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     // app.js already converts match coordinates to regulation metres before publishing
     // FC28RenderState.camera. Scaling them again moved the camera outside the stadium.
     camera.position.set(ex, ey, ez);
+    if (Array.isArray(c.up) && c.up.length === 3) camera.up.set(c.up[0], c.up[1], c.up[2]);
+    else camera.up.set(0, 1, 0);
     camera.lookAt(tx, ty, tz);
     camera.fov = THREE.MathUtils.radToDeg(c.fov || (Math.PI / 3.1));
     camera.aspect = c.aspect || FRAME.clientWidth / Math.max(1, FRAME.clientHeight);
@@ -790,7 +782,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
       updateCamera(state);
       updatePlayers(state, dt);
       if (state.ball && ballMesh) {
-        ballMesh.position.set(state.ball.x * sx, Math.max(.12, state.ball.y || .12), state.ball.z * sz);
+        ballMesh.position.set(state.ball.x * sx, Math.max(.37, state.ball.y || .37), state.ball.z * sz);
         ballMesh.rotation.x += (state.ball.vz || 0) * dt * 1.4;
         ballMesh.rotation.z -= (state.ball.vx || 0) * dt * 1.4;
       }

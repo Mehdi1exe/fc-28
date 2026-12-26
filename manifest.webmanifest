@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "FC 28 ULTIMATE – 3D Football",
+  "name": "FC 28 ULTIMATE – 1000m Mega Field",
   "short_name": "FC 28",
-  "description": "Eigenständiger 3D-Fußball-Prototyp mit detaillierteren texturierten 3D-Spielern, dynamischen TV-Kameras, Fouls, Standards, Materialdetails und maßstäblichem 68 x 105m Spielfeld mit reparierter TV- und Weitwinkelkamera und kompletter Spielfeldansicht.",
+  "description": "Eigenständiger Arcade-Fußball-Prototyp mit 1000 x 1000 m Mega-Spielfeld, dreifach vergrößertem Ball, rigged 3D-Spielern, dynamischen Kameras und installierbarer Offline-Web-App.",
   "lang": "de-DE",
   "start_url": "./",
   "scope": "./",
