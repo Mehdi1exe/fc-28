@@ -1,28 +1,15 @@
-# FC 28 ULTIMATE – TV Sightline Fix 1.5.0
+# FC 28 ULTIMATE – Texture & Stadium Detail 1.6.0
 
-## Was behoben wurde
-- Der massive dunkle Vorplatz wurde von 180 m Zusatzgröße auf einen 6 m breiten Rand reduziert.
-- Der massive Dachträger auf der Kameraseite wurde entfernt; das Dach auf der gegenüberliegenden Tribüne bleibt erhalten.
-- Die seitliche Außenwand wurde auf eine niedrige Brüstung reduziert.
-- Die TV-Kamera steht höher und nutzt einen engeren Bildwinkel, damit das Spielfeld deutlich größer im Fenster erscheint und vollständig sichtbar bleibt.
-- Cache-Version: `fc28-ultimate-v1.5.0`.
+GitHub-Pages-fähiger, eigenständiger 3D-Fußball-Prototyp. Dieses Update enthält echte, verwendete hochauflösende Spieltexturen statt künstlicher Fülldaten.
 
-## Unverändert
-- Mannschaftsauswahl und Vereine
-- Spieler, Namen, Werte und Rückennummern
-- Startelf, Formation und Positionen
-- Trikots und Teamfarben
-- Ballgröße, Spielregeln, KI und Steuerung
+## Inhalt
+- 1280×1280 hochauflösende Rasen-Albedo mit feiner Grasstruktur und Mähstreifen.
+- 1024×1024 Stadion-Sitz-/Publikumsatlas für die Stadionmaterialien.
+- 1024×1024 Haut-Mikrodetail und 768×768 Trikot-Gewebestruktur.
+- Die vorhandenen fünf Materialtexturen werden direkt vom WebGL-Renderer geladen.
+- Mannschaften, Kader, Formationen, Steuerung und TV-Sichtlinien-Konfiguration bleiben gegenüber 1.5 unverändert.
 
 ## Installation
-1. ZIP entpacken.
-2. Den vollständigen Inhalt in das Root-Verzeichnis des GitHub-Repositories hochladen und alte Dateien ersetzen.
-3. Auf `main` committen.
-4. Seite mit `Cmd + Shift + R` neu laden.
-5. Falls die installierte App noch die alte Version zeigt: App schließen, online neu öffnen und erneut laden.
+Alle Dateien und Ordner dieses Pakets in das GitHub-Repository kopieren und bestehende Dateien ersetzen. Danach `main` committen und die Seite mit `Cmd + Shift + R` neu laden.
 
-## Kamera
-- Standard: erhöhte TV-Seitenlinienkamera.
-- `C`: wechselt weiterhin zwischen TV-, Pro- und Weitwinkelkamera.
-
-Hinweis: Die Mannschafts- und Formationsdaten wurden in diesem Update nicht geändert.
+Offline-Cache: `fc28-ultimate-v1.6.0`.

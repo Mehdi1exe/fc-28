@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "files": [
     {
       "path": ".nojekyll",
@@ -8,8 +8,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 1298,
-      "sha256": "e11a0b9431569cb1fa1aa167def5b3787014614fa3d187e19666a488a554ed87"
+      "bytes": 880,
+      "sha256": "78056636a669858e5e7df575d873f3e2db7e6e2ced9b91fb58609514da78f8d6"
     },
     {
       "path": "THIRD_PARTY_ASSETS.md",
@@ -39,7 +39,7 @@
     {
       "path": "index.html",
       "bytes": 11282,
-      "sha256": "730f26d20141c2192d979ce899184060667a0954fdf7f321e75a5ea23897bd47"
+      "sha256": "90ca490e03f8eafe61584891b491fb24c036368e2b9e189c1fb0ec76b24115bb"
     },
     {
       "path": "manifest.webmanifest",
@@ -64,7 +64,7 @@
     {
       "path": "sw.js",
       "bytes": 2298,
-      "sha256": "aec240b96225c610e7834a950b208c96283252e8cf524744e2d1f5d0dcc2472e"
+      "sha256": "39d21b1515a41be84a87088d00fa3bc72f5e09593bd8cb0f37409eea1ef3c082"
     },
     {
       "path": "textures/football-leather.jpg",
@@ -73,23 +73,23 @@
     },
     {
       "path": "textures/kit-knit.jpg",
-      "bytes": 59692,
-      "sha256": "3e6237c8577a9587bd4bd12daae5e3fda90670ee759566bf64e0e164c78bc55e"
+      "bytes": 94708,
+      "sha256": "97b62f8a6c282858554b61b4051ba1ad609600a541e9b6f29a859f2ab77da0f9"
     },
     {
       "path": "textures/skin-microdetail.jpg",
-      "bytes": 28362,
-      "sha256": "8f1ab138a2558f2406028f8897a04ea488bd6b300e2a6c24fe86f09fad67e21e"
+      "bytes": 245965,
+      "sha256": "776ce1f29811436e2d405151c0914eb98928e43625fc2c845508d133f85dcfd1"
     },
     {
       "path": "textures/stadium-grass.jpg",
-      "bytes": 220116,
-      "sha256": "e962512ae7ac7f69a067240fe5b4bca49babb3782f74e1b9762085dd45796306"
+      "bytes": 386669,
+      "sha256": "af12be3d8d3d214d2bffb957b726796602609ae75e77eaa52604329280b3f482"
     },
     {
       "path": "textures/stadium-seats.jpg",
-      "bytes": 50113,
-      "sha256": "d87cdb5b2f368346712a0bd92b22140cde3bd59e2eed15ef3ddeff5e46d74ba1"
+      "bytes": 520819,
+      "sha256": "232311b2bf2a846b854491406d574833dad19652457603ff458d0cab0d5ab0ed"
     }
   ]
 }
