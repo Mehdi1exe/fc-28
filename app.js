@@ -95,6 +95,7 @@ gl.uniform1i(loc.grassTex,0);gl.uniform1i(loc.fabricTex,1);gl.uniform1i(loc.skin
 // Expanded XL pitch: the playable surface itself is larger; the broadcast camera is intentionally unchanged.
 // The field uses the maximum general Laws-of-the-Game dimensions as an arcade-sized venue.
 const MEGA_FIELD_W=105,MEGA_FIELD_L=160;
+const GOAL_WIDTH=14.64,GOAL_HALF_WIDTH=GOAL_WIDTH/2,GOAL_HEIGHT=4.88,GOAL_DEPTH=4.6;
 const WORLD_X=MEGA_FIELD_W/52,WORLD_Z=MEGA_FIELD_L/84,PLAYER_HEIGHT_SCALE=.82,PLAYER_MODEL_SCALE=.5,BALL_RADIUS=.36,BALL_CONTROL_OFFSET=1.05;
 
 function mesh(positions,normals,indices){const p=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(positions),gl.STATIC_DRAW);const n=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(normals),gl.STATIC_DRAW);const ix=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ix);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);return {p,n,ix,count:indices.length,positions,normals,indices};}
@@ -158,12 +159,12 @@ function buildFieldGeometry(){
   box(lines,0,.03,goalFront,9.16,.04,.055);
   box(lines,-9.16,.03,goalZ-sign*2.75,.055,.04,2.75);box(lines,9.16,.03,goalZ-sign*2.75,.055,.04,2.75);
   box(lines,0,.05,goalZ-sign*11,.12,.05,.12);
-  // Correctly sized 7.32 x 2.44 m goal and 2.35 m deep net.
-  for(const x of [-3.66,3.66])box(lines,x,1.22,goalZ,.065,1.22,.065);
-  box(lines,0,2.44,goalZ,3.66,.055,.055);
-  for(let n=0;n<=8;n++)box(nets,-3.55+n*.8875,1.22,goalZ+sign*2.35,.025,1.18,.025);
-  for(let n=0;n<=4;n++)box(nets,0,.12+n*.56,goalZ+sign*2.35,3.55,.022,.022);
-  for(let n=0;n<=4;n++)box(nets,-3.55+n*1.775,1.22,goalZ+sign*1.18,.022,1.2,.022);
+  // Oversized arcade goal: 10.98 m wide × 3.66 m high, with reinforced posts and a deep net.
+  for(const x of [-GOAL_HALF_WIDTH,GOAL_HALF_WIDTH])box(lines,x,GOAL_HEIGHT/2,goalZ,.11,GOAL_HEIGHT/2,.11);
+  box(lines,0,GOAL_HEIGHT,goalZ,GOAL_HALF_WIDTH,.10,.10);
+  for(let n=0;n<=12;n++)box(nets,-GOAL_HALF_WIDTH+.15+n*(GOAL_WIDTH-.30)/12,GOAL_HEIGHT/2,goalZ+sign*GOAL_DEPTH,.028,GOAL_HEIGHT/2-.04,.028);
+  for(let n=0;n<=6;n++)box(nets,0,.12+n*(GOAL_HEIGHT-.24)/6,goalZ+sign*GOAL_DEPTH,GOAL_HALF_WIDTH-.15,.025,.025);
+  for(let n=0;n<=6;n++)box(nets,-GOAL_HALF_WIDTH+.15+n*(GOAL_WIDTH-.30)/6,GOAL_HEIGHT/2,goalZ+sign*(GOAL_DEPTH*.52),.025,GOAL_HEIGHT/2-.04,.025);
  }
  return {grassA:mergeInstances(grassA),grassB:mergeInstances(grassB),lines:mergeInstances(lines),nets:mergeInstances(nets)};
 }
@@ -661,7 +662,7 @@ function kick(power,loft=0){
  const stickAim=Math.abs(touchAxisX)>.18?touchAxisX:0;
  const aimInput=keyboardAim||stickAim;
  const defaultCorner=user.x<-.8?2.25:-2.25;
- const targetX=clamp(aimInput?aimInput*2.48:defaultCorner,-2.52,2.52);
+ const targetX=clamp(aimInput?aimInput*4.25:defaultCorner*1.68,-4.75,4.75);
  const targetZ=(MEGA_FIELD_L/2)/WORLD_Z;
  const originX=currentMode==="penalty"?ball.x:user.x;
  const originZ=currentMode==="penalty"?ball.z:user.z;
@@ -692,12 +693,12 @@ function updateKeeper(p,dt){
   const flight=((goalZ-ball.z)*WORLD_Z)/ball.vz;
   if(flight>0&&flight<2.6)predictedX=ball.x+ball.vx*flight/WORLD_X;
  }
- const targetX=clamp(predictedX*WORLD_X*.34,-3.7,3.7)/WORLD_X;
+ const targetX=clamp(predictedX*WORLD_X*.34,-GOAL_HALF_WIDTH+.65,GOAL_HALF_WIDTH-.65)/WORLD_X;
  const keeperSpeed=(ballThreat?2.35+keeperSkill*.012:1.25+keeperSkill*.006)*difficultyScale;
  moveToward(p,targetX,defendZ,keeperSpeed,dt);
  p.dir=Math.atan2((ball.x-p.x)*WORLD_X,(ball.z-p.z)*WORLD_Z);
  const difficultyFactor=difficultyScale;
- const reachX=(1.15+Math.max(0,keeperSkill-70)*.012)*difficultyFactor;
+ const reachX=(1.35+Math.max(0,keeperSkill-70)*.014)*difficultyFactor;
  const reachZ=1.35*difficultyFactor;
  if(ballOwner===null&&keeperCooldown<=0&&Math.abs((ball.z-p.z)*WORLD_Z)<reachZ&&Math.abs((ball.x-p.x)*WORLD_X)<reachX&&ball.y<2.28){
   ball.vx=clamp((ball.x-p.x)*WORLD_X*(2.2+keeperSkill*.006),-5.8,5.8);
@@ -705,45 +706,96 @@ function updateKeeper(p,dt){
   p.action="dive";p.actionTimer=.48;showToast("TORWART-PARADE!");
  }
 }
+function getAttackDirection(team){return team===0?1:-1;}
+function getGoalLocalZ(team){return getAttackDirection(team)*(MEGA_FIELD_L/2)/WORLD_Z;}
+function updateAttackSupport(team,carrier,dt){
+ const mates=(team===0?blue:red).filter(p=>!p.gk&&p!==carrier);
+ const dir=getAttackDirection(team),goalZ=getGoalLocalZ(team),progress=dir*carrier.z*WORLD_Z;
+ const finalThird=progress>MEGA_FIELD_L/2-48;
+ for(const p of mates){
+  const pace=p.pace||75,role=p.role||"MID",lane=p.homeX<0?-1:1;
+  let tx=p.homeX*.58+carrier.x*.42,tz=p.homeZ;
+  if(role==="FWD"){
+   const runMeters=finalThird?17:12+(pace-70)*.13;
+   tx=clamp(carrier.x*.30+p.homeX*.70+lane*1.1,-MEGA_FIELD_W/(2*WORLD_X)+3,MEGA_FIELD_W/(2*WORLD_X)-3);
+   tz=carrier.z+dir*runMeters/WORLD_Z;
+   p.intent="ATTACK_RUN";
+  }else if(role==="MID"){
+   tx=clamp(carrier.x*.42+p.homeX*.58+lane*1.2,-MEGA_FIELD_W/(2*WORLD_X)+4,MEGA_FIELD_W/(2*WORLD_X)-4);
+   tz=carrier.z+dir*(finalThird?10:6)/WORLD_Z;
+   p.intent="PASS_SUPPORT";
+  }else{
+   tx=p.homeX*.72+carrier.x*.28;
+   tz=carrier.z-dir*(finalThird?17:11)/WORLD_Z;
+   p.intent="OVERLAP_SUPPORT";
+  }
+  tz=clamp(tz,-(MEGA_FIELD_L/2-5)/WORLD_Z,(MEGA_FIELD_L/2-5)/WORLD_Z);
+  moveToward(p,tx,tz,(3.35+pace*.018)*difficultyScale,dt);
+ }
+}
+function findForwardPassOption(team,carrier){
+ const direction=getAttackDirection(team),mates=(team===0?blue:red).filter(p=>!p.gk&&p!==carrier);
+ const opponents=(team===0?red:blue).filter(p=>!p.gk);
+ return mates.map(p=>{
+  const dx=(p.x-carrier.x)*WORLD_X,dz=(p.z-carrier.z)*WORLD_Z,d=Math.hypot(dx,dz);
+  const forward=(p.z-carrier.z)*WORLD_Z*direction;
+  const pressure=opponents.reduce((best,o)=>Math.min(best,pitchDistance(p.x,p.z,o.x,o.z)),99);
+  return {p,d,forward,pressure,score:forward*.65+Math.min(pressure,14)*.9-Math.abs(dx)*.08};
+ }).filter(o=>o.forward>3&&o.d<34&&o.pressure>1.8).sort((a,b)=>b.score-a.score)[0]?.p||null;
+}
+function runAIShot(carrier,team){
+ const direction=getAttackDirection(team),goalZ=direction*(MEGA_FIELD_L/2),originX=carrier.x*WORLD_X,originZ=carrier.z*WORLD_Z;
+ const aimX=clamp(-originX*.18,-GOAL_HALF_WIDTH*.78,GOAL_HALF_WIDTH*.78),dx=aimX-originX,dz=goalZ-originZ,len=Math.hypot(dx,dz)||1;
+ const shotSpeed=(18+(carrier.shooting||75)*.055)*difficultyScale;
+ ballOwner=null;ball.x=carrier.x;ball.z=carrier.z+direction*BALL_CONTROL_OFFSET/WORLD_Z;ball.y=BALL_RADIUS+.01;
+ ball.vx=dx/len*shotSpeed;ball.vz=dz/len*shotSpeed;ball.vy=3.5+(carrier.shooting||75)*.009;
+ lastTouchTeam=team;aiActionCooldown=1.25;showToast(team===1?"GEGNER SCHIESST!":"TEAM SCHIESST!");
+}
+function runAIPass(carrier,mate,team){
+ const dx=(mate.x-carrier.x)*WORLD_X,dz=(mate.z-carrier.z)*WORLD_Z,len=Math.hypot(dx,dz)||1;
+ const quality=carrier.passing||75,speed=7.8+quality*.025;
+ ballOwner=null;ball.x=carrier.x;ball.z=carrier.z+getAttackDirection(team)*BALL_CONTROL_OFFSET/WORLD_Z;ball.y=BALL_RADIUS+.01;
+ ball.vx=dx/len*speed;ball.vz=dz/len*speed;ball.vy=1.3+quality*.012;lastTouchTeam=team;aiActionCooldown=.85;
+ showToast("KOMBINATIONS-PASS!");
+}
 function updateRedAI(dt){
  const redOut=red.filter(p=>!p.gk),blueOut=blue.filter(p=>!p.gk);
  const nearest=nearestFieldPlayer(red,ball.x,ball.z);
  if(currentMode==="penalty")return;
- if(!ballOwner&&ball.y<1.1&&Math.hypot(ball.vx,ball.vz)<7&&nearest.player&&nearest.distance<1.5){ballOwner=nearest.player;ball.vx=ball.vy=ball.vz=0;}
+ if(!ballOwner&&ball.y<1.1&&Math.hypot(ball.vx,ball.vz)<7&&nearest.player&&nearest.distance<1.7){ballOwner=nearest.player;ball.vx=ball.vy=ball.vz=0;}
  if(ballOwner&&ballOwner.team===1){
-   const carrier=ballOwner;const defenders=blueOut.map(p=>({p,d:pitchDistance(p.x,p.z,carrier.x,carrier.z)})).sort((a,b)=>a.d-b.d);
-   const pressure=defenders[0]?.d??30;const targetX=clamp(-carrier.x*.22,-4,4);
-   let dodgeX=0;if(pressure<3.2){dodgeX=carrier.x<0?-1.8:1.8;}
-   const carrierSpeed=3.0+(carrier.pace||75)*.015;
-   moveToward(carrier,targetX+dodgeX,-39.5,carrierSpeed*difficultyScale,dt);carrier.anim=.9;
-   const facing=Math.atan2((targetX+dodgeX-carrier.x)*WORLD_X,(-39.5-carrier.z)*WORLD_Z);carrier.dir=facing;
-   ball.x=carrier.x+Math.sin(carrier.dir)*BALL_CONTROL_OFFSET/WORLD_X;ball.z=carrier.z+Math.cos(carrier.dir)*BALL_CONTROL_OFFSET/WORLD_Z;ball.y=BALL_RADIUS+.01;ball.vx=ball.vy=ball.vz=0;
-   // Teammates make forward runs and occupy passing lanes instead of standing in formation.
-   redOut.forEach(p=>{if(p===carrier)return;const lane=(p.homeX<0?-1:1);let tx,tz;if(p.role==="FWD"){tx=carrier.x+lane*5;tz=Math.max(-31,carrier.z-8);}else if(p.role==="MID"){tx=carrier.x+lane*8;tz=carrier.z-2;}else{tx=p.homeX*.72;tz=Math.max(9,carrier.z+9);}moveToward(p,tx,tz,2.45+(p.pace||75)*.012,dt);});
-   aiActionCooldown-=dt;
-   if(aiActionCooldown<=0){
-     const goalDistance=pitchDistance(carrier.x,carrier.z,0,-42);
-     const forwardMate=redOut.filter(p=>p!==carrier&&!p.gk&&p.z<carrier.z-3/WORLD_Z).sort((a,b)=>pitchDistance(a.x,a.z,carrier.x,carrier.z)-pitchDistance(b.x,b.z,carrier.x,carrier.z))[0];
-     if(goalDistance<23|| (carrier.z*WORLD_Z< -MEGA_FIELD_L/2+30&&pressure>5)){
-       const originXM=carrier.x*WORLD_X,aimX=clamp(-originXM*.22,-2.8,2.8),sdx=aimX-originXM,sdz=-MEGA_FIELD_L/2-carrier.z*WORLD_Z,sl=Math.hypot(sdx,sdz)||1,shotSpeed=(19+(carrier.shooting||75)*.045)*difficultyScale;ballOwner=null;ball.x=carrier.x;ball.z=carrier.z-BALL_CONTROL_OFFSET/WORLD_Z;ball.y=BALL_RADIUS+.01;ball.vx=sdx/sl*shotSpeed;ball.vz=sdz/sl*shotSpeed;ball.vy=3.8;lastTouchTeam=1;aiActionCooldown=1.35;showToast("GEGNER SCHIESST!");
-     }else if(forwardMate&&pressure<4.2){
-       const dx=(forwardMate.x-carrier.x)*WORLD_X,dz=(forwardMate.z-carrier.z)*WORLD_Z,l=Math.hypot(dx,dz)||1;ballOwner=null;ball.x=carrier.x;ball.z=carrier.z-BALL_CONTROL_OFFSET/WORLD_Z;ball.y=BALL_RADIUS+.01;const passQuality=(carrier.passing||75);ball.vx=dx/l*(7.8+passQuality*.018);ball.vz=dz/l*(7.8+passQuality*.018);ball.vy=1.8;lastTouchTeam=1;aiActionCooldown=1.05;showToast("GEGNERISCHER PASS");
-     }else aiActionCooldown=.3;
-   }
+  const carrier=ballOwner,defenders=blueOut.map(p=>({p,d:pitchDistance(p.x,p.z,carrier.x,carrier.z)})).sort((a,b)=>a.d-b.d);
+  const pressure=defenders[0]?.d??30,goalLocal=getGoalLocalZ(1),goalDistance=pitchDistance(carrier.x,carrier.z,0,goalLocal);
+  const dir=getAttackDirection(1),targetX=clamp(carrier.x*.36,-15,15),targetZ=goalLocal-dir*(8/WORLD_Z);
+  if(pressure<3.0){carrier.dir=Math.atan2((carrier.x<0?1:-1)*.7*WORLD_X,dir*WORLD_Z);}
+  moveToward(carrier,targetX,targetZ,(3.1+(carrier.pace||75)*.019)*difficultyScale,dt);
+  carrier.intent="BALL_CARRIER";
+  ball.x=carrier.x+Math.sin(carrier.dir)*BALL_CONTROL_OFFSET/WORLD_X;ball.z=carrier.z+Math.cos(carrier.dir)*BALL_CONTROL_OFFSET/WORLD_Z;ball.y=BALL_RADIUS+.01;ball.vx=ball.vy=ball.vz=0;
+  updateAttackSupport(1,carrier,dt);
+  aiActionCooldown-=dt;
+  if(aiActionCooldown<=0){
+   const mate=findForwardPassOption(1,carrier);
+   if(goalDistance<34||(goalDistance<48&&(carrier.shooting||75)>84&&pressure>2.8))runAIShot(carrier,1);
+   else if(mate&&(pressure<7.0||mate.passing>82))runAIPass(carrier,mate,1);
+   else aiActionCooldown=.24;
+  }
  }else{
-   // Nearest two opponents press the ball; the rest hold a compact defensive shape.
-   const target=ballOwner&&ballOwner.team===0?ballOwner:{x:ball.x,z:ball.z};
-   const ordered=redOut.map(p=>({p,d:pitchDistance(p.x,p.z,target.x,target.z)})).sort((a,b)=>a.d-b.d);
-   redOut.forEach((p,i)=>{
-     if(i<2||(!ballOwner&&p===nearest.player))moveToward(p,target.x,target.z,(3.0+(p.pace||75)*.024)*difficultyScale,dt);
-     else{const tx=p.homeX+clamp(target.x*.10,-2.5,2.5),tz=clamp(p.homeZ+clamp((target.z-10)*.18,-5,5),-34,35);moveToward(p,tx,tz,(2.0+(p.pace||75)*.0085)*difficultyScale,dt);}
-   });
-   if(ballOwner&&ballOwner.team===0&&aiStealCooldown<=0){
-     const press=ordered[0];if(press&&press.d<1.5){
-      if(Math.random()<.13){callFoul(ballOwner,press.p);aiStealCooldown=1.25;return;}
-      ballOwner=null;ball.x=press.p.x;ball.z=press.p.z;ball.y=BALL_RADIUS+.01;ballOwner=press.p;lastTouchTeam=1;aiStealCooldown=1.0;showToast("BALLVERLUST!");
-     }
+  const target=ballOwner&&ballOwner.team===0?ballOwner:{x:ball.x,z:ball.z};
+  const ordered=redOut.map(p=>({p,d:pitchDistance(p.x,p.z,target.x,target.z)})).sort((a,b)=>a.d-b.d);
+  redOut.forEach((p,i)=>{
+   if(i<3||(!ballOwner&&i===0)){
+    moveToward(p,target.x,target.z,(3.2+(p.pace||75)*.022)*difficultyScale,dt);p.intent="PRESS";
+   }else{
+    const shiftX=clamp(target.x*.14,-6,6),shiftZ=clamp((target.z-p.homeZ)*.16,-7,7);
+    moveToward(p,p.homeX*.84+shiftX,p.homeZ+shiftZ,(2.65+(p.pace||75)*.012)*difficultyScale,dt);p.intent="DEFEND_SHAPE";
    }
+  });
+  if(ballOwner&&ballOwner.team===0&&aiStealCooldown<=0){
+   const press=ordered[0];if(press&&press.d<1.45){
+    if(Math.random()<.10){callFoul(ballOwner,press.p);aiStealCooldown=1.25;return;}
+    ballOwner=press.p;ball.x=press.p.x;ball.z=press.p.z;ball.y=BALL_RADIUS+.01;ball.vx=ball.vy=ball.vz=0;lastTouchTeam=1;aiStealCooldown=1.0;showToast("BALLVERLUST!");
+   }
+  }
  }
  const redGK=red.find(p=>p.gk);if(redGK)updateKeeper(redGK,dt);
 }
@@ -767,13 +819,28 @@ function separatePlayers(){
  }
 }
 function updateBlueSupport(dt){
- for(const p of blue){if(p.user)continue;if(p.gk){updateKeeper(p,dt);continue;}
-   let tx=p.homeX,tz=p.homeZ;
-   if(ballOwner&&ballOwner.team===0){tx=p.homeX*.82+ballOwner.x*.18;tz=clamp(p.homeZ+(ballOwner.z-p.homeZ)*.30,-35,35);}
-   else if(ballOwner&&ballOwner.team===1){tx=p.homeX*.88;tz=clamp(p.homeZ+(ballOwner.z-p.homeZ)*.22,-36,36);}
-   else{tx=p.homeX*.92+ball.x*.04;tz=p.homeZ*.93+ball.z*.07;}
-   moveToward(p,tx,tz,2.45+(p.pace||75)*.008,dt);
+ const field=blue.filter(p=>!p.gk&&!p.user),redOut=red.filter(p=>!p.gk);
+ const nearest=nearestFieldPlayer(blue,ball.x,ball.z);
+ if(ballOwner&&ballOwner.team===0){
+  updateAttackSupport(0,ballOwner,dt);
+  return;
  }
+ if(ballOwner&&ballOwner.team===1){
+  const carrier=ballOwner,ordered=field.map(p=>({p,d:pitchDistance(p.x,p.z,carrier.x,carrier.z)})).sort((a,b)=>a.d-b.d);
+  field.forEach((p,i)=>{
+   if(i<2){moveToward(p,carrier.x,carrier.z,(3.0+(p.pace||75)*.02)*difficultyScale,dt);p.intent="PRESS";}
+   else{const shift=clamp((carrier.x-p.homeX)*.18,-5,5);moveToward(p,p.homeX*.78+shift,p.homeZ+clamp((carrier.z-p.homeZ)*.14,-6,6),2.15+(p.pace||75)*.01,dt);p.intent="DEFEND_SHAPE";}
+  });
+  return;
+ }
+ // Loose ball: closest blue player contests it, the next supports, and the rest keep a playable shape.
+ const ordered=field.map(p=>({p,d:pitchDistance(p.x,p.z,ball.x,ball.z)})).sort((a,b)=>a.d-b.d);
+ field.forEach((entry,i)=>{
+  const p=entry.p;
+  if(i===0){moveToward(p,ball.x,ball.z,(3.1+(p.pace||75)*.02)*difficultyScale,dt);p.intent="CHASE_LOOSE_BALL";}
+  else if(i===1){moveToward(p,ball.x+(p.homeX<0?-3:3),ball.z+2/WORLD_Z,(2.7+(p.pace||75)*.014)*difficultyScale,dt);p.intent="SECOND_BALL_SUPPORT";}
+  else{moveToward(p,p.homeX*.90+ball.x*.1,p.homeZ*.9+ball.z*.1,2.05+(p.pace||75)*.009,dt);p.intent="HOLD_SHAPE";}
+ });
 }
 function goal(team){
  if(celebration)return;setPiece=null;hideSetPiecePanel();scores[team]++;document.getElementById(team===0?"blueScore":"redScore").textContent=scores[team];
@@ -803,7 +870,7 @@ function update(dt){
  if(ballOwner===null){ball.vy-=18*dt;ball.x+=ball.vx*dt/WORLD_X;ball.y+=ball.vy*dt;ball.z+=ball.vz*dt/WORLD_Z;if(ball.y<BALL_RADIUS+.01){ball.y=BALL_RADIUS+.01;if(ball.vy<0)ball.vy*=-.28;ball.vx*=.985;ball.vz*=.985;}}
  if(ball.y>1.65){for(const p of [...blue,...red])if(!p.action&&pitchDistance(p.x,p.z,ball.x,ball.z)<1.8){p.action="jump";p.actionTimer=.72;}}
  const ballWorldX=ball.x*WORLD_X,ballWorldZ=ball.z*WORLD_Z;
- if(Math.abs(ballWorldZ)>MEGA_FIELD_L/2&&Math.abs(ballWorldX)<(3.66-BALL_RADIUS)&&ball.y<2.44-BALL_RADIUS){goal(ballWorldZ>0?0:1);return;}
+ if(Math.abs(ballWorldZ)>MEGA_FIELD_L/2&&Math.abs(ballWorldX)<(GOAL_HALF_WIDTH-BALL_RADIUS)&&ball.y<GOAL_HEIGHT-BALL_RADIUS){goal(ballWorldZ>0?0:1);return;}
  if(Math.abs(ballWorldX)>MEGA_FIELD_W/2&&Math.abs(ballWorldZ)<MEGA_FIELD_L/2){startSetPiece("throwin",Math.sign(ballWorldX)*(MEGA_FIELD_W/2-.5)/WORLD_X,clamp(ball.z,-(MEGA_FIELD_L/2-1)/WORLD_Z,(MEGA_FIELD_L/2-1)/WORLD_Z),1-lastTouchTeam,"OUT");return;}
  if(Math.abs(ballWorldZ)>MEGA_FIELD_L/2){const defending=ballWorldZ>0?1:0,attacking=1-defending,award=lastTouchTeam===defending?attacking:defending;const restart=award===attacking?"corner":"goalkick";const sx=Math.sign(ballWorldX||1);const restartZ=Math.sign(ballWorldZ)*(restart==="corner"?MEGA_FIELD_L/2-.5:MEGA_FIELD_L/2-5.5);startSetPiece(restart,restart==="corner"?sx*(MEGA_FIELD_W/2-.5)/WORLD_X:0,restartZ/WORLD_Z,award,"OUT");return;}
 }
@@ -847,7 +914,7 @@ let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(re
   team:p.team,teamColor:p.gk?C.gk:selectedTeams[p.team].colors.kit,pace:p.pace||75,overall:p.overall||75,animationRate:p.animRate||statAnimationRate(p,0),
   teamKit:p.gk?{kit:C.gk,trim:[1,.96,.72],shorts:[.08,.12,.17],socks:C.gk,number:[.05,.08,.12]}:{...selectedTeams[p.team].colors,texture:selectedTeams[p.team].kitTexture},kitTexture:selectedTeams[p.team].kitTexture,
   name:p.name||"Spieler",number:p.number||10,dribbling:p.dribbling||75,defending:p.defending||75,physical:p.physical||75,user:!!p.user,gk:!!p.gk,
-  heightScale:p.heightScale||1,bodyWidth:p.bodyWidth||1,
+  heightScale:p.heightScale||1,bodyWidth:p.bodyWidth||1,intent:p.intent||"HOLD",skinTone:p.skinTone||0,
   celebrating:!!(celebration&&celebration.team===p.team&&celebration.timer>0)
  }));
  window.FC28RenderState={players:visiblePlayers,ball:{x:ball.x,y:ball.y,z:ball.z,vx:ball.vx,vy:ball.vy,vz:ball.vz},camera:{eye:Array.from(eye),target:Array.from(target),fov,aspect,up:cameraMode==="wide"?[0,0,-1]:[0,1,0]},time:sceneTime,mode:currentMode};

@@ -22,6 +22,8 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
   // Match dimensions mirror app.js. The camera transform remains controlled by app.js and is unchanged.
   const FIELD_W = 105;
   const FIELD_L = 160;
+  const GOAL_WIDTH = 14.64;
+  const GOAL_HEIGHT = 4.88;
   const SRC_W = 52;
   const SRC_L = 84;
   const sx = FIELD_W / SRC_W;
@@ -65,27 +67,10 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
   }
 
   function makeGrassTexture() {
-    const c = document.createElement('canvas');
-    c.width = 512; c.height = 1024;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#17633c'; ctx.fillRect(0, 0, c.width, c.height);
-    const stripeW = c.width / 12;
-    for (let i = 0; i < 12; i++) {
-      ctx.fillStyle = i % 2 ? '#1a7044' : '#155b38';
-      ctx.fillRect(i * stripeW, 0, stripeW + 1, c.height);
-    }
-    let seed = 907;
-    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-    for (let i = 0; i < 42000; i++) {
-      const x = rnd() * c.width, y = rnd() * c.height;
-      const v = rnd();
-      ctx.fillStyle = v > .5 ? 'rgba(125,190,115,.10)' : 'rgba(0,20,8,.12)';
-      ctx.fillRect(x, y, .7 + rnd() * 1.5, 2 + rnd() * 4);
-    }
-    const tex = new THREE.CanvasTexture(c);
+    const tex = new THREE.TextureLoader().load(new URL('./textures/stadium-grass.jpg', import.meta.url).href);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-    tex.anisotropy = 8;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 16;
     return tex;
   }
 
@@ -167,26 +152,27 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const metal = new THREE.MeshStandardMaterial({ color: 0xf5f6f1, metalness: .35, roughness: .3 });
     const netMat = new THREE.LineBasicMaterial({ color: 0xe9f1f1, transparent: true, opacity: .48 });
     const z = sign * (FIELD_L / 2);
-    const back = sign * 2.35;
-    const postR = .075;
-    for (const x of [-3.66, 3.66]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(postR, postR, 2.44, 16), metal);
-      post.position.set(x, 1.22, z); post.castShadow = true; goal.add(post);
+    const goalWidth = 14.64, halfGoal = goalWidth / 2, goalHeight = 4.88, goalDepth = 4.6;
+    const back = sign * goalDepth;
+    const postR = .095;
+    for (const x of [-halfGoal, halfGoal]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(postR, postR, goalHeight, 18), metal);
+      post.position.set(x, goalHeight / 2, z); post.castShadow = true; goal.add(post);
     }
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(postR, postR, 7.32, 16), metal);
-    bar.rotation.z = Math.PI / 2; bar.position.set(0, 2.44, z); bar.castShadow = true; goal.add(bar);
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(postR, postR, goalWidth, 18), metal);
+    bar.rotation.z = Math.PI / 2; bar.position.set(0, goalHeight, z); bar.castShadow = true; goal.add(bar);
     const netPoints = [];
     const frontZ = z + sign * .09;
-    for (let i = 0; i <= 12; i++) {
-      const x = -3.66 + 7.32 * i / 12;
-      netPoints.push(new THREE.Vector3(x, .05, frontZ), new THREE.Vector3(x, 2.44, frontZ));
-      netPoints.push(new THREE.Vector3(x, 2.44, frontZ), new THREE.Vector3(x, 2.44, z + sign * 2.35));
+    for (let i = 0; i <= 16; i++) {
+      const x = -halfGoal + goalWidth * i / 16;
+      netPoints.push(new THREE.Vector3(x, .05, frontZ), new THREE.Vector3(x, goalHeight, frontZ));
+      netPoints.push(new THREE.Vector3(x, goalHeight, frontZ), new THREE.Vector3(x, goalHeight, z + sign * goalDepth));
     }
-    for (let i = 0; i <= 6; i++) {
-      const y = .05 + 2.39 * i / 6;
-      netPoints.push(new THREE.Vector3(-3.66, y, frontZ), new THREE.Vector3(3.66, y, frontZ));
-      netPoints.push(new THREE.Vector3(-3.66, y, frontZ), new THREE.Vector3(-3.66, y, z + sign * 2.35));
-      netPoints.push(new THREE.Vector3(3.66, y, frontZ), new THREE.Vector3(3.66, y, z + sign * 2.35));
+    for (let i = 0; i <= 8; i++) {
+      const y = .05 + (goalHeight - .05) * i / 8;
+      netPoints.push(new THREE.Vector3(-halfGoal, y, frontZ), new THREE.Vector3(halfGoal, y, frontZ));
+      netPoints.push(new THREE.Vector3(-halfGoal, y, frontZ), new THREE.Vector3(-halfGoal, y, z + sign * goalDepth));
+      netPoints.push(new THREE.Vector3(halfGoal, y, frontZ), new THREE.Vector3(halfGoal, y, z + sign * goalDepth));
     }
     const netGeo = new THREE.BufferGeometry().setFromPoints(netPoints);
     goal.add(new THREE.LineSegments(netGeo, netMat));
@@ -202,7 +188,9 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const seatGeo = new THREE.BoxGeometry(.52, .22, .58);
     const bodyGeo = new THREE.CapsuleGeometry(.085, .27, 3, 6);
     const headGeo = new THREE.SphereGeometry(.075, 8, 6);
-    const seatMat = new THREE.MeshStandardMaterial({ color: 0x1d3850, roughness: .82 });
+    const seatTexture = new THREE.TextureLoader().load(new URL('./textures/stadium-seats.jpg', import.meta.url).href);
+    seatTexture.colorSpace = THREE.SRGBColorSpace; seatTexture.wrapS = seatTexture.wrapT = THREE.RepeatWrapping; seatTexture.repeat.set(.20,.20); seatTexture.anisotropy = 8;
+    const seatMat = new THREE.MeshStandardMaterial({ color: 0x5b7182, map: seatTexture, roughness: .82 });
     const crowdMaterials = [
       new THREE.MeshStandardMaterial({ color: 0x275f8a, roughness: .88 }),
       new THREE.MeshStandardMaterial({ color: 0x9c2834, roughness: .88 }),
@@ -337,7 +325,9 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
 
   function createBall() {
     const group = new THREE.Group();
-    const white = new THREE.MeshStandardMaterial({ color: 0xf4f5ee, roughness: .46, metalness: 0 });
+    const ballTexture = new THREE.TextureLoader().load(new URL('./textures/football-leather.jpg', import.meta.url).href);
+    ballTexture.colorSpace = THREE.SRGBColorSpace; ballTexture.anisotropy = 8;
+    const white = new THREE.MeshStandardMaterial({ color: 0xf4f5ee, map: ballTexture, roughness: .46, metalness: 0 });
     const black = new THREE.MeshStandardMaterial({ color: 0x10151a, roughness: .68 });
     const sphere = new THREE.Mesh(new THREE.SphereGeometry(.345, 32, 24), white);
     sphere.castShadow = true; sphere.receiveShadow = true; group.add(sphere);
@@ -382,7 +372,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
         if (!source) return source;
         const material = source.clone();
         const label = `${material.name || ''} ${obj.name || ''}`.toLowerCase();
-        const nonKit = /(skin|face|head|hair|eye|teeth|mouth|hand|body|boot|shoe|sock|stud|ball)/.test(label);
+        const nonKit = /(skin|face|head|hair|eye|teeth|mouth|hand|glove|boot|shoe|sock|stud|ball|body)/.test(label);
         if (!nonKit) {
           material.color.copy(tint);
           material.roughness = Math.max(.58, material.roughness ?? .78);
@@ -463,59 +453,62 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
 
   // Add a visible, team-coloured match kit over source models whose clothing materials
   // are inconsistent. The shell is scaled back to metres so every player gets the same kit fit.
-  function createKitOverlay(root, playerData, modelScale) {
+  function createKitOverlay(root, playerData, modelScale, groundLocalY = 0) {
     const kit = playerData.teamKit || { kit: playerData.teamColor };
     const shirtColor = rgbColor(kit.kit || playerData.teamColor);
     const trimColor = rgbColor(kit.trim, 0xf2f5f8);
     const shortsColor = rgbColor(kit.shorts, 0x172b3b);
     const socksColor = rgbColor(kit.socks || kit.kit || playerData.teamColor);
-    const numberColor = rgbColor(kit.number, 0xf7fbff);
-    const lum = numberColor.r * .2126 + numberColor.g * .7152 + numberColor.b * .0722;
     const ink = (shirtColor.r * .2126 + shirtColor.g * .7152 + shirtColor.b * .0722) > .53 ? '#102032' : '#f7fbff';
-    const fabric = new THREE.MeshStandardMaterial({ color: 0xffffff, map: loadKitTexture(kit.texture || playerData.kitTexture), roughness: .82, metalness: .01 });
-    if (!fabric.map) fabric.color.copy(shirtColor);
+    const knit = new THREE.TextureLoader().load(new URL('./textures/kit-knit.jpg', import.meta.url).href);
+    knit.colorSpace = THREE.SRGBColorSpace; knit.wrapS = knit.wrapT = THREE.RepeatWrapping; knit.repeat.set(2, 2); knit.anisotropy = 8;
+    const clubTexture = loadKitTexture(kit.texture || playerData.kitTexture);
+    const fabric = new THREE.MeshStandardMaterial({ color: clubTexture ? 0xffffff : shirtColor, map: clubTexture || knit, bumpMap: knit, bumpScale: .012, roughness: .82, metalness: .01, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const trim = new THREE.MeshStandardMaterial({ color: trimColor, roughness: .72 });
     const shortsMat = new THREE.MeshStandardMaterial({ color: shortsColor, roughness: .86 });
     const socksMat = new THREE.MeshStandardMaterial({ color: socksColor, roughness: .84 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: [0xc38d68,0x936348,0xe0b28f,0x69432f,0xd4a17a][playerData.skinTone || 0], roughness: .9, bumpMap: knit, bumpScale: .006 });
     const shoeMat = new THREE.MeshStandardMaterial({ color: 0x101b23, roughness: .56, metalness: .04 });
     const group = new THREE.Group();
     group.name = 'FC28-team-kit';
+    // GLB roots can be centred at the pelvis. Move the kit overlay to the actual model ground.
+    group.position.y = groundLocalY;
     group.scale.setScalar(.5 / Math.max(.0001, modelScale));
-
+    group.renderOrder = 5;
     const addCloth = (geometry, material, position, rotation = [0, 0, 0]) => {
       const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(...position); mesh.rotation.set(...rotation);
-      mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh);
-      return mesh;
+      mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); return mesh;
     };
-
-    // Jersey: shaped torso, two short sleeves, collar and shoulder piping.
-    const jersey = addCloth(new THREE.CapsuleGeometry(.252, .43, 5, 16), fabric, [0, 1.29, 0]);
-    const sleeveGeo = new THREE.CapsuleGeometry(.112, .18, 4, 12);
-    const leftSleeve = addCloth(sleeveGeo, fabric, [-.345, 1.48, 0], [0, 0, Math.PI / 2]);
-    const rightSleeve = addCloth(sleeveGeo, fabric, [.345, 1.48, 0], [0, 0, -Math.PI / 2]);
-    const collar = addCloth(new THREE.TorusGeometry(.105, .018, 6, 18), trim, [0, 1.68, 0]);
-    collar.rotation.x = Math.PI / 2;
-    addCloth(new THREE.BoxGeometry(.035, .43, .012), trim, [-.105, 1.30, .208]);
-    addCloth(new THREE.BoxGeometry(.035, .43, .012), trim, [.105, 1.30, .208]);
-
-    // Shorts, long socks and boots make both teams visibly dressed from head to toe.
-    addCloth(new THREE.CylinderGeometry(.255, .225, .35, 18, 1), shortsMat, [0, .735, 0]);
+    const jersey = addCloth(new THREE.CapsuleGeometry(.46, .60, 8, 24), fabric, [0, 1.27, 0]);
+    jersey.renderOrder = 6;
+    const collar = addCloth(new THREE.TorusGeometry(.112, .022, 8, 24), trim, [0, 1.66, 0]); collar.rotation.x = Math.PI / 2;
+    addCloth(new THREE.BoxGeometry(.045, .54, .024), trim, [-.19, 1.29, .354]);
+    addCloth(new THREE.BoxGeometry(.045, .54, .024), trim, [.19, 1.29, .354]);
+    addCloth(new THREE.CylinderGeometry(.255, .225, .35, 20, 1), shortsMat, [0, .735, 0]);
     for (const side of [-1, 1]) {
-      addCloth(new THREE.CylinderGeometry(.072, .082, .42, 12, 1), socksMat, [side * .125, .355, 0]);
-      addCloth(new THREE.BoxGeometry(.17, .105, .29), shoeMat, [side * .125, .105, .055]);
-      addCloth(new THREE.BoxGeometry(.025, .24, .018), trim, [side * .125, .355, .084]);
+      addCloth(new THREE.CylinderGeometry(.076, .082, .43, 14, 1), socksMat, [side * .125, .355, 0]);
+      addCloth(new THREE.BoxGeometry(.18, .105, .30), shoeMat, [side * .125, .105, .055]);
+      addCloth(new THREE.BoxGeometry(.028, .25, .020), trim, [side * .125, .355, .086]);
     }
-
-    // A readable shirt number on the back of the jersey.
-    const numberMat = new THREE.MeshBasicMaterial({
-      map: makeNumberTexture(playerData.number || 10, ink), transparent: true,
-      depthWrite: false, side: THREE.DoubleSide
-    });
-    addCloth(new THREE.PlaneGeometry(.205, .245), numberMat, [0, 1.31, -.221], [0, Math.PI, 0]);
-
+    const numberMat = new THREE.MeshBasicMaterial({ map: makeNumberTexture(playerData.number || 10, ink), transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    addCloth(new THREE.PlaneGeometry(.245, .28), numberMat, [0, 1.31, -.365], [0, Math.PI, 0]);
+    addCloth(new THREE.PlaneGeometry(.245, .28), numberMat, [0, 1.31, .365]);
+    const crestMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: .7, metalness: .05 });
+    addCloth(new THREE.CircleGeometry(.065, 18), crestMat, [-.225, 1.44, .352]);
+    // Both arms are independent articulated kit parts; they animate even if a source GLB has no arm clips/bones.
+    const makeArm = side => {
+      const pivot = new THREE.Group(); pivot.position.set(side * .405, 1.47, 0); group.add(pivot);
+      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(.145, .36, 6, 16), fabric); upper.position.y = -.175; upper.castShadow = true; upper.renderOrder = 7; pivot.add(upper);
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(.125, .115, .085, 16), trim); cuff.position.y = -.345; cuff.renderOrder = 7; pivot.add(cuff);
+      const forearmPivot = new THREE.Group(); forearmPivot.position.y = -.36; pivot.add(forearmPivot);
+      const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(.105, .31, 6, 14), fabric); forearm.position.y = -.14; forearm.castShadow = true; forearm.renderOrder = 7; forearmPivot.add(forearm);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(.082, 14, 12), skinMat); hand.position.set(0, -.34, .018); hand.castShadow = true; hand.renderOrder = 8; forearmPivot.add(hand);
+      return { pivot, forearmPivot, upper, forearm, hand };
+    };
+    const leftArm = makeArm(-1), rightArm = makeArm(1);
     root.add(group);
-    return { group, jersey, leftSleeve, rightSleeve, fabric, trim, shortsMat, socksMat, numberMat, shoeMat, phase: 0 };
+    return { group, groundLocalY, jersey, leftArm, rightArm, fabric, trim, shortsMat, socksMat, numberMat, shoeMat, phase: 0 };
   }
 
   function refreshPlayerKit(instance, playerData) {
@@ -524,7 +517,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     if (instance.kitSignature === signature) return;
     const palette = instance.uniform;
     const shirtTexture = loadKitTexture(kit.texture || playerData.kitTexture);
-    palette.fabric.map = shirtTexture;
+    palette.fabric.map = shirtTexture || null;
     palette.fabric.color.copy(shirtTexture ? new THREE.Color(0xffffff) : rgbColor(kit.kit || playerData.teamColor));
     palette.fabric.needsUpdate = true;
     palette.trim.color.copy(rgbColor(kit.trim, 0xf2f5f8));
@@ -535,12 +528,18 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     palette.numberMat.map = makeNumberTexture(playerData.number || 10, ink);
     palette.numberMat.needsUpdate = true;
     instance.root.traverse(obj => {
-      if (!obj.isMesh || obj.parent === palette.group) return;
+      if (!obj.isMesh) return;
+      // Do not tint any part of the custom overlay: keep the 28 club texture maps at full colour.
+      let insideKitOverlay = false;
+      for (let node = obj; node; node = node.parent) {
+        if (node === palette.group) { insideKitOverlay = true; break; }
+      }
+      if (insideKitOverlay) return;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       for (const material of mats) {
         if (!material || !material.color) continue;
         const label = `${material.name || ''} ${obj.name || ''}`.toLowerCase();
-        if (!/(skin|face|head|hair|eye|teeth|mouth|hand|body|boot|shoe|sock|stud|ball)/.test(label)) {
+        if (!/(skin|face|head|hair|eye|teeth|mouth|hand|glove|boot|shoe|sock|stud|ball|body)/.test(label)) {
           material.color.copy(shirt);
           material.needsUpdate = true;
         }
@@ -580,7 +579,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     root.scale.setScalar(modelScale);
     root.position.y = -box.min.y * modelScale;
     applyTeamKit(root, playerData.teamColor);
-    const uniform = createKitOverlay(root, playerData, modelScale);
+    const uniform = createKitOverlay(root, playerData, modelScale, box.min.y);
     const bones = findPlayerBones(root);
     const mixer = new THREE.AnimationMixer(root);
     const clips = gltf.animations || [];
@@ -708,11 +707,27 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
       const bob = (p.anim || 0) > .10 ? Math.abs(Math.sin(phase * 2)) * .028 : Math.sin(phase) * .007;
       const targetY = (p.action === 'jump') ? .25 : (p.action === 'foul' || p.action === 'slide') ? -.08 : 0;
       instance.root.position.y += ((instance.baseY + targetY + bob) - instance.root.position.y) * Math.min(1, dt * 14);
-      instance.uniform.group.position.y = bob * .28;
+      instance.uniform.group.position.y = instance.uniform.groundLocalY + bob * .28;
       instance.uniform.group.rotation.z = (p.anim || 0) > .1 ? Math.sin(phase) * .018 : Math.sin(phase) * .004;
-      const sleeveDrop = p.celebrating ? -1.12 : (p.action === 'foul' || p.action === 'slide' || p.action === 'dive') ? .35 : (p.anim || 0) > .10 ? .72 : 1.02;
-      instance.uniform.leftSleeve.rotation.z = Math.PI / 2 + sleeveDrop + Math.sin(phase) * .10;
-      instance.uniform.rightSleeve.rotation.z = -Math.PI / 2 - sleeveDrop - Math.sin(phase) * .10;
+      const moving = (p.anim || 0) > .10, sprint = (p.anim || 0) > .62;
+      const armSwing = Math.sin(phase + Math.PI) * (sprint ? 1.22 : moving ? .92 : .12);
+      const elbowFlex = moving ? .30 + Math.max(0, Math.cos(phase)) * .48 : .14;
+      const left = instance.uniform.leftArm, right = instance.uniform.rightArm;
+      if (p.celebrating) {
+        left.pivot.rotation.set(-.12, 0, -2.05); right.pivot.rotation.set(.12, 0, 2.05);
+        left.forearmPivot.rotation.x = -.35; right.forearmPivot.rotation.x = -.35;
+      } else if (p.action === 'jump') {
+        left.pivot.rotation.set(-.25, 0, -1.55); right.pivot.rotation.set(.25, 0, 1.55);
+        left.forearmPivot.rotation.x = -.45; right.forearmPivot.rotation.x = -.45;
+      } else if (p.action === 'foul' || p.action === 'slide' || p.action === 'dive') {
+        left.pivot.rotation.set(-.45, 0, -.55); right.pivot.rotation.set(.45, 0, .55);
+        left.forearmPivot.rotation.x = -.2; right.forearmPivot.rotation.x = -.2;
+      } else {
+        left.pivot.rotation.set(armSwing, 0, -.055 + Math.sin(phase * .5) * .035);
+        right.pivot.rotation.set(-armSwing, 0, .055 - Math.sin(phase * .5) * .035);
+        left.forearmPivot.rotation.x = elbowFlex + Math.max(0, armSwing) * .28;
+        right.forearmPivot.rotation.x = elbowFlex + Math.max(0, -armSwing) * .28;
+      }
 
       if (p.action === 'slide' || p.action === 'foul') {
         instance.root.rotation.z = THREE.MathUtils.damp(instance.root.rotation.z, p.action === 'slide' ? .65 : 1.15, 8, dt);

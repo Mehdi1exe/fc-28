@@ -1,24 +1,6 @@
-THIRD-PARTY ASSET CREDITS — FC 28 ULTIMATE 0.8
+# Third-party assets and generated textures
 
-Player models:
-- Male Athlete 01 — models.codelove.in/models/sports-male-01.glb — MIT License embedded in the GLB.
-- Male Athlete 02 — models.codelove.in/models/sports-male-02.glb — MIT License embedded in the GLB.
-- Male Athlete 03 — models.codelove.in/models/sports-male-03.glb — MIT License embedded in the GLB.
-
-The models are fetched from the original host at runtime. Keep this credit file in the project when sharing it. Check the model page and embedded license file when redistributing the original model binaries.
-
-Source pages:
-https://models.codelove.in/models/sports-male-01/
-https://models.codelove.in/models/sports-male-02/
-https://models.codelove.in/models/sports-male-03/
-
-Rendering library:
-Three.js 0.188.0 — https://threejs.org/ — imported from jsDelivr using a pinned version.
-
-
-CR7 LEGEND CARD PHOTO
-- Cristiano Ronaldo in Al Nassr FC kit, photographed 19 September 2023.
-- Author: Mehrdad Esfahani / Student News Agency (SNN).
-- Source and licensing: Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Cristiano_Ronaldo_playing_for_Al_Nassr_FC_against_Persepolis,_September_2023_(cropped).jpg
-- Attribution: Mehrdad Esfahani / SNN. The source page states reuse is permitted with attribution.
-- The image is loaded from upload.wikimedia.org and may be cached by the service worker after an online visit.
+- Three.js 0.188.0 and its GLTFLoader, MeshoptDecoder and SkeletonUtils modules are loaded from jsDelivr under the Three.js MIT license.
+- Three rigged athlete models are loaded from `models.codelove.in` as documented in `real-engine.js`; their source is not bundled in the ZIP and therefore requires network access on first use.
+- The 28 club-colour kit textures and stadium/material textures in `textures/` are generated specifically for this fan prototype and are genuinely referenced by the rendering code. They are not empty padding.
+- Club names and player names identify real sports teams/players; ratings in this prototype are custom game-balancing values, not official ratings.

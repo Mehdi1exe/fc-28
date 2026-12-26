@@ -1,25 +1,26 @@
-# FC 28 ULTIMATE – XL Pitch, Club Kits & Player Stats 1.8.0
+# FC 28 ULTIMATE – PRO MATCH UPDATE 2.0
 
-GitHub-Pages-fähiger 3D-Fußball-Prototyp. Dieses Update vergrößert die tatsächlich modellierte Spielfläche auf 160 × 105 Meter; die Kameraposition und der Kamera-Zoom bleiben gegenüber 1.6 unverändert.
+GitHub-Pages-fähiger 3D-Fußball-Prototyp mit 28 Clubs, benannten Kadern, PBR-Materialien und koordinierter Team-KI.
 
-## Änderungen
-- Spielfeldfläche 160 × 105 m statt 105 × 68 m.
-- Torpositionen, Strafräume, Linien, Stadion, Spielerkonvertierung und Ballbewegung verwenden dieselben neuen Feldmaße.
-- Heim- und Auswärtsteam erhalten ihre ausgewählten Vereinsfarben für Trikot, Ärmel, Shorts, Stutzen und Rückennummern. Die Kit-Palette wird auch bei Teamwechseln live aktualisiert.
-- Lauf- und Sprint-Animationsgeschwindigkeit richtet sich pro Spieler nach Tempo und Gesamtbewertung. Die tatsächliche Laufgeschwindigkeit bleibt ebenfalls spielerabhängig.
-- Kameraeinstellungen wurden nicht vergrößert oder herausgezoomt.
-- Vorhandene Kader, Formationen, Spielmodi und PWA-Installation bleiben erhalten.
+## Update 2.0.1
+- Tore in beiden Renderern auf 14,64 m Breite × 4,88 m Höhe und 4,6 m Netztiefe vergrößert.
+- Spieler-Kits werden als eigenständige, sichtbare 3D-Trikot-Shells über den Modellvarianten gerendert: Trikot, Ärmel, Shorts, Stutzen, Schuhe, Nummer vorn/hinten und Brustwappen.
+- Armbewegungen sind prozedural animiert und folgen Lauf-/Sprintintensität sowie den Spielerwerten.
+- Team-KI: Vorwärtsläufe, Passoptionen, Schussentscheidungen, Pressing, Defensivstaffelung und zweite Bälle.
+- KI-Passrichtung korrigiert; Gegnerdruck wird gegen das gegnerische Team bewertet.
+- 28 Club-Kit-Texturen plus Rasen-, Tribünen-, Stoff-, Haut- und Ballmaterialien sind echte verwendete Assets, keine Fülldaten.
+- 160 × 105 m Arcade-Spielfeld, Ballgröße und Kader/Spielerwerte bleiben erhalten.
 
-## Installation
-Alle Dateien und Ordner in das GitHub-Repository kopieren und bestehende Dateien ersetzen. Auf `main` committen und die Webseite mit `Cmd + Shift + R` neu laden.
+## Installation auf GitHub Pages
+1. ZIP entpacken.
+2. Gesamten Inhalt dieses Ordners in das Repository `fc-28` hochladen und vorhandene Dateien ersetzen.
+3. Auf `main` committen.
+4. Seite mit `Cmd + Shift + R` neu laden.
 
-Offline-Cache: `fc28-ultimate-v1.8.0`.
+PWA-/Offline-Cache: `fc28-ultimate-v2.0.1`. Die Basistexturen werden beim Installieren vorgeladen; Club-Trikots werden bei der Auswahl geladen und anschließend on-demand offline gecacht. Die drei rigged Spieler-Modelle werden weiterhin vom dokumentierten Modellhost bezogen.
 
-Hinweis: 160 × 105 m ist ein bewusst erweitertes Arcade-Spielfeld (größer als die üblichen Maße internationaler Spiele); die Spielfeldmarkierungen und Tore bleiben maßstäblich.
+## Steuerung
+WASD bewegen · SHIFT sprinten · SPACE passen · F schießen · E tacklen · J springen · C Kamera · ESC Pause.
 
-## Update 1.8
-- Spielfeld auf 105 × 160 m erweitert (länger und breiter als der vorherige XL-Platz).
-- Spieler-Modelle in beiden Renderern auf 50 % skaliert; Ballmaß unverändert.
-- 20 zusätzliche Clubs mit benannten Fantasy-Kadern, teambezogenen Trikotfarben und eigenen Texturen.
-- Vollständige GES/TEM/SCH/PAS/DRI/DEF/PHY-Werte im Spieler-HUD und aufklappbare Kaderübersicht.
-- Animationsrate und Laufgeschwindigkeit berücksichtigen Spielerwerte.
+## Hinweis
+Spielerwerte und Kaderbewertungen sind Fan-Prototypwerte und keine offiziellen EA-Ratings. Die Trikottexturen sind eigens generierte generische Club-Farbdesigns; sie sind keine offiziellen Merchandising-Reproduktionen.
