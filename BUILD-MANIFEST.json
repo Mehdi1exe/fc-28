@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "description": "Fixed world-space camera scaling; full-size pitch framed from inside stadium; wide formations; PWA cache cleanup preserves downloaded 3D model assets.",
+  "version": "1.1.0",
+  "description": "Fixes field framing: TV and wide cameras are moved outside and above the sideline stands, solid retaining walls and oversized apron are reduced, and horizontal framing adapts to screen aspect ratio.",
   "pitch_meters": {
     "length": 105,
     "width": 68
@@ -8,6 +8,20 @@
   "goal_meters": {
     "width": 7.32,
     "height": 2.44
+  },
+  "camera": {
+    "wide_eye_m": [
+      -74,
+      68,
+      0
+    ],
+    "tv_eye_m": [
+      -72,
+      65,
+      0
+    ],
+    "landscape_fov_reference_deg": 38,
+    "horizontal_framing": "Maintains a consistent field width across desktop and laptop aspect ratios"
   },
   "player_count": {
     "home": 11,
@@ -21,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 4380,
-      "sha256": "a4e6ef4213c52a08b82d433391374ef226ffa763ba55c970587b2dd36acb8467"
+      "bytes": 4290,
+      "sha256": "b2151fbfc0266677d169b2ef63e266c003aa390cbed35decfca498d018e1952b"
     },
     {
       "path": "THIRD_PARTY_ASSETS.md",
@@ -31,8 +45,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 72538,
-      "sha256": "588b9a5e06965d62767d100f2b86d5c362fb133a23d6703e3a94627f84c2cc60"
+      "bytes": 72835,
+      "sha256": "02ecc6d5c84ddb8b289f866f7deb7f7aaefc16c1ee4160207d476434175e9287"
     },
     {
       "path": "icons/fc28.svg",
@@ -66,8 +80,8 @@
     },
     {
       "path": "real-engine.js",
-      "bytes": 31460,
-      "sha256": "bc9d3d2007061c8f84e83e3ae510f80f39a5e6135ec164c6e91c24659c8824bb"
+      "bytes": 31753,
+      "sha256": "6927fbc01979ee369e32e1838cd1b7fe70b915847bf5929688b67e63e8309c28"
     },
     {
       "path": "style.css",
@@ -77,7 +91,7 @@
     {
       "path": "sw.js",
       "bytes": 2298,
-      "sha256": "6d4f46bb9ead48ef8bbcaa22612ee5df3bd56c338b3d62046bccdc00d7f966ee"
+      "sha256": "06db81cf9c3b30e348b953b8150e435eccdc2d07e9e5c9675ef82e265f7592f5"
     },
     {
       "path": "textures/football-leather.jpg",

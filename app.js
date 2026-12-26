@@ -684,11 +684,14 @@ function update(dt){
  if(Math.abs(ball.z)>42.1){const defending=ball.z>0?1:0,attacking=1-defending,award=lastTouchTeam===defending?attacking:defending;const restart=award===attacking?"corner":"goalkick";const sx=Math.sign(ball.x||1);startSetPiece(restart,restart==="corner"?sx*24.3:0,restart==="corner"?Math.sign(ball.z)*40.8:Math.sign(ball.z)*35.8,award,"OUT");return;}
 }
 
-let cameraMode="broadcast",cameraState={eye:[-42,54,-7],target:[0,.9,0]},lastCameraTime=0;
+let cameraMode="broadcast",cameraState={eye:[-72,65,0],target:[0,.9,0]},lastCameraTime=0;
 const cameraNames={broadcast:"TV-KAMERA",player:"PRO-KAMERA",wide:"WEITWINKEL"};
 function cycleCamera(){cameraMode=cameraMode==="broadcast"?"player":cameraMode==="player"?"wide":"broadcast";const b=document.getElementById("camera-cycle");if(b){b.innerHTML=`◉ <span>${cameraNames[cameraMode]}</span>`;b.setAttribute("aria-label",`Kamera: ${cameraNames[cameraMode]}`);b.title=`Kamera wechseln · ${cameraNames[cameraMode]}`;}showToast("KAMERA · "+cameraNames[cameraMode]);}
 let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(render);return;}lastRender=t;const sceneTime=t*.001;let w=canvas.clientWidth,h=canvas.clientHeight;const pixelRatio=Math.min(window.devicePixelRatio||1,(window.innerWidth||1200)<700?1.55:2.0);if(canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio)){canvas.width=Math.floor(w*pixelRatio);canvas.height=Math.floor(h*pixelRatio);}gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const portrait=canvas.width<canvas.height;
  const aspect=canvas.width/canvas.height,ballWorldX=ball.x*WORLD_X,ballWorldZ=ball.z*WORLD_Z;
+ // Preserve a field-filling horizontal view on ultrawide desktops, laptops and tablets.
+ // The vertical FOV expands on narrower landscape screens so both touchlines and goals stay visible.
+ const landscapeFov=2*Math.atan(Math.tan(19*Math.PI/180)*(2.91/Math.max(1.0,aspect)));
  const centreZ=ballWorldZ*.22; // Track the match gently while keeping both goals and the wide formations in view.
  let eye,target,fov;
  if(cameraMode==="player"&&user){
@@ -697,22 +700,23 @@ let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(re
   target=[px+fx*5.3,1.25,pz+fz*5.3];fov=portrait?Math.PI/2.40:Math.PI/3.05;
  }
  else if(cameraMode==="wide"){
-  // Elevated sideline camera inside the stadium footprint; the whole regulation pitch stays visible.
+  // Pitch-first sideline view. The camera is outside and ABOVE the side-stand roof,
+  // not embedded in the seats; the complete 105 x 68 m field stays in frame.
   if(portrait){eye=[0,91,centreZ-12];target=[0,0,centreZ];fov=Math.PI/2.55;}
-  else{eye=[-42,66,centreZ-7];target=[0,.6,centreZ];fov=Math.PI/5.0;}
+  else{eye=[-74,68,centreZ];target=[0,.6,centreZ];fov=landscapeFov;}
  }
  else if(portrait){
-  // Portrait view looks over the end stand from above its roof, never from behind a wall.
+  // Portrait view looks over the end-stand roof, keeping the complete goal-to-goal axis visible.
   eye=[0,66,ballWorldZ-43];
   target=[ballWorldX*.06,0,ballWorldZ+4];fov=Math.PI/2.35;
  }
  else {
-  // Upper-tier broadcast camera. x=-42 m is inside the stadium, in front of the outer stand wall.
-  // The target follows only 22% of the ball's depth so the full 105 x 68 m pitch remains in frame.
-  const cameraZ=centreZ-7;
-  eye=[-42,54,cameraZ];
-  target=[ballWorldX*.04,.9,centreZ];
-  fov=aspect<1.45?Math.PI/2.48:Math.PI/4.28;
+  // TV camera sits beyond the near stand (x=-72 m) and above its roof (y=65 m).
+  // This avoids the stand wall that previously filled the camera view.
+  const cameraZ=centreZ;
+  eye=[-72,65,cameraZ];
+  target=[ballWorldX*.025,.9,centreZ];
+  fov=aspect<1.45?Math.PI/2.48:landscapeFov;
  }
  const cameraDt=lastCameraTime?Math.min(.12,(t-lastCameraTime)/1000):.033;lastCameraTime=t;const smooth=1-Math.exp(-cameraDt*(cameraMode==="player"?6.2:3.4));
  for(let i=0;i<3;i++){cameraState.eye[i]+=(eye[i]-cameraState.eye[i])*smooth;cameraState.target[i]+=(target[i]-cameraState.target[i])*smooth;}

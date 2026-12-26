@@ -1,23 +1,24 @@
-# FC 28 ULTIMATE — Full Pitch & Camera Fix 1.0
+# FC 28 ULTIMATE — Giant Pitch Camera Update 1.1
 
 Fan-made browser football prototype. Not affiliated with EA SPORTS.
 
 
-## What changed in 1.0 — full-pitch camera fix
+## What changed in 1.1 — pitch fills the game view
 
-- Fixed a critical double-scaling bug: `app.js` already publishes camera coordinates in metres, but the Three.js renderer multiplied those coordinates by the pitch scale a second time. This placed the camera outside the stadium behind the large side/end walls. The Three.js camera now consumes the published world coordinates unchanged.
-- Repositioned the default TV camera to the upper side stand, inside the stadium perimeter, with a tighter broadcast field of view and gentle ball tracking.
-- Reworked the wide camera to show the full regulation pitch from an elevated sideline angle.
-- Kept the portrait camera above the end stand roof instead of behind its wall.
-- Increased formation width so both teams use more of the 68 m pitch width and have more running lanes.
-- The pitch remains a full-size 105 × 68 m football field, with 7.32 × 2.44 m goals. A 1000 × 1000 m field would be far beyond real football dimensions and would make players and goals look tiny; the fix makes the actual full-size pitch visible and playable.
+- Fixed the camera placement that made the stadium appear as a small black box: the old wide camera was at x = -42 m, inside the side-stand seating rows.
+- The default TV camera now sits outside and above the near stand roof at approximately (-72, 65, centreZ), looking directly toward midfield.
+- The wide camera now sits at (-74, 68, centreZ), framing the full regulation pitch much larger in the game window.
+- Reduced the tall solid side/end retaining walls so they no longer dominate the camera view.
+- Reduced the oversized dark apron surrounding the stadium.
+- Kept the pitch at realistic regulation dimensions: 105 × 68 m, with 7.32 × 2.44 m goals. The pitch now fills substantially more of the visible frame; it is not changed to an unrealistic 1000 × 1000 m.
+- Updated the PWA shell cache to 1.1.0 so an installed copy fetches the corrected camera and stadium files.
 
-## What changed in 0.9
+## Earlier update 0.9 — CR7 legend integration
 
 - Added a Ronaldo legend card based on the provided HTML/CSS concept.
 - Activating the card replaces the selected home team striker with Cristiano Ronaldo (#7, ST, prototype rating 99) and updates the team preview and in-match HUD.
 - Fixed GLB loading: the athlete files use `EXT_meshopt_compression`; `GLTFLoader` now receives Three.js `MeshoptDecoder`.
-- Service worker cache updated to 0.9 and can cache the Wikimedia card photo after its first online load.
+- Service worker cache was updated for the 0.9 CR7 card integration and could cache the Wikimedia card photo after its first online load.
 
 ## What changed in 0.8
 

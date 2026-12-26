@@ -203,7 +203,8 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
         addBox(stadium, x, y, 0, .92, .30, 121, concrete);
         addBox(stadium, x - side * .30, y + .18, 0, .12, .10, 120, deepConcrete);
       }
-      addBox(stadium, side * 51.0, 12.5, 0, 1.6, 25, 126, deepConcrete);
+      // Low outer retaining wall: keep the stadium open instead of a tall black concrete block.
+      addBox(stadium, side * 51.0, 7.0, 0, 1.6, 14, 126, deepConcrete);
       addBox(stadium, side * 49.8, 24.9, 0, 2.8, .8, 128, deepConcrete);
     }
     for (const sign of [-1, 1]) {
@@ -213,7 +214,8 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
         addBox(stadium, 0, y, z, 91, .30, .88, concrete);
         addBox(stadium, 0, y + .18, z - sign * .29, 90, .10, .12, deepConcrete);
       }
-      addBox(stadium, 0, 12.0, sign * 67.0, 96, 24, 1.5, deepConcrete);
+      // Keep the goal-end facade low enough that elevated broadcast cameras see the pitch clearly.
+      addBox(stadium, 0, 6.5, sign * 67.0, 96, 13, 1.5, deepConcrete);
       addBox(stadium, 0, 24.0, sign * 65.0, 98, .8, 3.2, deepConcrete);
     }
 
@@ -543,7 +545,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
   function initScene() {
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x071723);
-    scene.fog = new THREE.FogExp2(0x0a1c29, .0024);
+    scene.fog = new THREE.FogExp2(0x0a1c29, .00145);
     scene.environment = makeStadiumEnvironment();
     scene.environmentIntensity = .62;
     camera = new THREE.PerspectiveCamera(56, 1, .1, 320);
@@ -553,7 +555,8 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     scene.add(buildStandAndCrowd());
 
     // External pitch apron and tunnel-level floor.
-    const apron = new THREE.Mesh(new THREE.PlaneGeometry(150, 190), new THREE.MeshStandardMaterial({ color: 0x101e29, roughness: .98 }));
+    // A compact service apron frames the stadium without becoming a giant dark foreground slab.
+    const apron = new THREE.Mesh(new THREE.PlaneGeometry(132, 160), new THREE.MeshStandardMaterial({ color: 0x172733, roughness: .98 }));
     apron.rotation.x = -Math.PI / 2; apron.position.y = -.12; apron.receiveShadow = true; scene.add(apron);
 
     // Broadcast tunnel and corner service structures.
