@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "FC 28 ULTIMATE – Pro Match Engine 2.0.1",
+  "name": "FC 28 ULTIMATE – Pro Match Engine 2.3 Modular Systems",
   "short_name": "FC 28",
-  "description": "28 Clubs, farbige 3D-Trikots, größere Tore, animierte Arme und koordinierte Team-KI.",
+  "description": "28 Clubs, 3D-Trikots, Team-KI, Controller-Unterstützung, adaptive Grafik, Match-Statistiken und Offline-Systeme.",
   "lang": "de-DE",
   "start_url": "./",
   "scope": "./",

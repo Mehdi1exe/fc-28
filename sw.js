@@ -1,4 +1,4 @@
-const CACHE_NAME = "fc28-ultimate-v2.0.1";
+const CACHE_NAME = "fc28-ultimate-v2.3.0-modular";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,6 +6,20 @@ const APP_SHELL = [
   "./real-engine.js",
   "./style.css",
   "./pwa.js",
+  "./systems/bootstrap.js",
+  "./systems/core/event-bus.js",
+  "./systems/core/settings-store.js",
+  "./systems/device/device-profile.js",
+  "./systems/device/mobile-experience.js",
+  "./systems/input/gamepad-controller.js",
+  "./systems/audio/audio-engine.js",
+  "./systems/match/match-analytics.js",
+  "./systems/match/replay-recorder.js",
+  "./systems/performance/adaptive-quality.js",
+  "./systems/ui/diagnostics-panel.js",
+  "./systems/ui/settings-panel.js",
+  "./systems/ui/match-stats-panel.js",
+  "./systems/ui/accessibility-controller.js",
   "./manifest.webmanifest",
   "./icons/fc28.svg",
   "./icons/icon-192.png",
@@ -33,6 +47,8 @@ self.addEventListener("activate", event => {
   })());
 });
 
+// Club kit textures are intentionally omitted from APP_SHELL. They are fetched
+// and cached on first selection, keeping the initial mobile install lightweight.
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;

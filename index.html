@@ -14,18 +14,19 @@
   <link rel="icon" href="./icons/fc28.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="stylesheet" href="./style.css">
-  <title>FC 28 ULTIMATE – Pro Match Engine 2.0.1</title>
+  <title>FC 28 ULTIMATE – Modular Game Systems 2.3</title>
 </head>
 <body>
   <main id="app">
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark">FC<span>28</span></div>
-        <div class="brand-copy"><h1>FC 28 <em>ULTIMATE</em></h1><p>3D MATCH ENGINE · CLUB SELECTION · PRO MATCH 2.0</p></div>
+        <div class="brand-copy"><h1>FC 28 <em>ULTIMATE</em></h1><p>3D MATCH ENGINE · CLUB SELECTION · PRO MATCH 2.3 · SYSTEM MODULES</p></div>
       </div>
       <div class="top-actions">
         <div class="online-status"><i></i><span>LOCAL MATCH ENGINE</span></div>
         <button id="camera-cycle" class="icon-button" type="button" title="Kamera wechseln">◉ <span>TV-KAMERA</span></button>
+        <button id="fullscreen-button" class="icon-button" type="button" title="Vollbild umschalten">⛶ <span>VOLLBILD</span></button>
         <button id="home-button" class="icon-button" type="button" title="Modus-Auswahl">⌂ <span>MENÜ</span></button>
         <button id="install-app" class="install-button" type="button">＋ APP INSTALLIEREN</button>
       </div>
@@ -137,10 +138,11 @@
     <footer class="bottom-bar">
       <div class="controls"><span><b>W / S</b> ZUM TOR / ZURÜCK</span><span><b>A / D</b> LINKS / RECHTS</span><span><b>SHIFT</b> SPRINT</span><span><b>SPACE</b> PASS</span><span><b>F</b> SCHUSS</span><span><b>← / →</b> ECKE ZIELEN</span><span><b>↑</b> HEBEN</span><span><b>C</b> KAMERA</span></div>
       <div class="match-actions"><button id="pass" type="button">↗ PASS <kbd>SPACE</kbd></button><button id="shoot" type="button" class="shoot-action">◉ SCHUSS <kbd>F</kbd></button><button id="pause" type="button">Ⅱ PAUSE</button></div>
-      <div class="copyright">FC 28 ULTIMATE <span>·</span> PRO MATCH ENGINE · XL GOALS · VISIBLE CLUB KITS · ARM ANIMATIONS · TEAM AI · UPDATE 2.0.1</div>
+      <div class="copyright">FC 28 ULTIMATE <span>·</span> PRO MATCH ENGINE · XL GOALS · VISIBLE CLUB KITS · ARM ANIMATIONS · TEAM AI · SYSTEMS UPDATE 2.3</div>
     </footer>
   </main>
   <script src="./app.js" defer></script>
   <script src="./pwa.js" defer></script>
+  <script type="module" src="./systems/bootstrap.js"></script>
 </body>
 </html>

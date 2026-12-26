@@ -1,32 +1,139 @@
 {
-  "version": "2.0.1",
+  "version": "2.3.0",
   "project": "FC 28 ULTIMATE",
-  "field_m": {
-    "width": 105,
-    "length": 160
-  },
-  "goal_m": {
-    "width": 14.64,
-    "height": 4.88,
-    "depth": 4.6
-  },
-  "ball_radius_m": 0.36,
-  "clubs": 28,
-  "kit_textures": 28,
-  "player_count_per_squad": 11,
+  "architecture": "modular JavaScript, WebGL fallback and Three.js rigged-player renderer",
+  "source_line_count": 4956,
+  "source_non_empty_line_count": 4628,
+  "javascript_css_line_count": 4774,
+  "javascript_css_non_empty_line_count": 4453,
+  "source_file_count": 22,
+  "javascript_css_file_count": 20,
+  "test_command": "node --test tests/systems.test.mjs",
+  "pwa_cache": "fc28-ultimate-v2.3.0-modular",
   "features": [
-    "oversized goal geometry",
-    "visible team kit shell",
-    "animated arms",
-    "forward runs",
-    "pass option AI",
-    "pressing and defensive shape",
-    "stat-driven animation rate",
-    "AI opponents choose forward pass options against correct defending side",
-    "club textures are not recoloured by imported model traversal",
-    "independent visible arm sleeves and forearms animate with stride"
+    "event bus",
+    "persistent validated settings",
+    "device profile",
+    "gamepad input",
+    "mobile fullscreen and orientation",
+    "procedural match audio",
+    "match analytics",
+    "rolling replay snapshots",
+    "adaptive render quality",
+    "diagnostics panel",
+    "live match stats panel",
+    "accessibility settings"
   ],
-  "textures": "All listed textures are referenced by app.js or real-engine.js; no padding assets.",
-  "pwa_cache": "fc28-ultimate-v2.0.1",
-  "asset_policy": "28 high-resolution club textures are loaded when selected and cached on demand; no filler assets."
+  "source_files": [
+    {
+      "path": "app.js",
+      "lines": 1028,
+      "non_empty_lines": 1019
+    },
+    {
+      "path": "index.html",
+      "lines": 148,
+      "non_empty_lines": 141
+    },
+    {
+      "path": "manifest.webmanifest",
+      "lines": 34,
+      "non_empty_lines": 34
+    },
+    {
+      "path": "pwa.js",
+      "lines": 68,
+      "non_empty_lines": 61
+    },
+    {
+      "path": "real-engine.js",
+      "lines": 902,
+      "non_empty_lines": 845
+    },
+    {
+      "path": "style.css",
+      "lines": 767,
+      "non_empty_lines": 691
+    },
+    {
+      "path": "sw.js",
+      "lines": 85,
+      "non_empty_lines": 80
+    },
+    {
+      "path": "systems/audio/audio-engine.js",
+      "lines": 187,
+      "non_empty_lines": 169
+    },
+    {
+      "path": "systems/bootstrap.js",
+      "lines": 114,
+      "non_empty_lines": 106
+    },
+    {
+      "path": "systems/core/event-bus.js",
+      "lines": 142,
+      "non_empty_lines": 131
+    },
+    {
+      "path": "systems/core/settings-store.js",
+      "lines": 179,
+      "non_empty_lines": 161
+    },
+    {
+      "path": "systems/device/device-profile.js",
+      "lines": 130,
+      "non_empty_lines": 117
+    },
+    {
+      "path": "systems/device/mobile-experience.js",
+      "lines": 113,
+      "non_empty_lines": 102
+    },
+    {
+      "path": "systems/input/gamepad-controller.js",
+      "lines": 122,
+      "non_empty_lines": 109
+    },
+    {
+      "path": "systems/match/match-analytics.js",
+      "lines": 145,
+      "non_empty_lines": 132
+    },
+    {
+      "path": "systems/match/replay-recorder.js",
+      "lines": 120,
+      "non_empty_lines": 109
+    },
+    {
+      "path": "systems/performance/adaptive-quality.js",
+      "lines": 133,
+      "non_empty_lines": 122
+    },
+    {
+      "path": "systems/ui/accessibility-controller.js",
+      "lines": 68,
+      "non_empty_lines": 63
+    },
+    {
+      "path": "systems/ui/diagnostics-panel.js",
+      "lines": 113,
+      "non_empty_lines": 104
+    },
+    {
+      "path": "systems/ui/match-stats-panel.js",
+      "lines": 112,
+      "non_empty_lines": 103
+    },
+    {
+      "path": "systems/ui/settings-panel.js",
+      "lines": 136,
+      "non_empty_lines": 126
+    },
+    {
+      "path": "tests/systems.test.mjs",
+      "lines": 110,
+      "non_empty_lines": 103
+    }
+  ]
 }

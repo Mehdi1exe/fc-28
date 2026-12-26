@@ -46,6 +46,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
   let lastFrameTime = performance.now();
   let active = false;
   let resized = false;
+  let appliedQualityScale = 0;
   const poseEuler = new THREE.Euler();
   const poseQuaternion = new THREE.Quaternion();
   const poseZAxis = new THREE.Vector3(0, 0, 1);
@@ -803,19 +804,22 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = .028; shadowPlane.receiveShadow = true; scene.add(shadowPlane);
 
     renderer = new THREE.WebGLRenderer({ canvas: playerCanvas, alpha: false, antialias: true, powerPreference: 'high-performance', stencil: false, depth: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (innerWidth || 1200) < 800 ? 1.35 : 1.75));
+    const mobileDevice = matchMedia('(pointer:coarse)').matches || (innerWidth || 1200) < 800;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileDevice ? 1.1 : 1.75) * (window.FC28QualityScale || 1));
     renderer.setSize(FRAME.clientWidth, FRAME.clientHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = !mobileDevice || (navigator.deviceMemory || 4) >= 6;
+    renderer.shadowMap.type = mobileDevice ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
     renderer.setClearColor(0x071723, 1);
 
     const resize = () => {
       if (!renderer) return;
       const w = Math.max(1, FRAME.clientWidth), h = Math.max(1, FRAME.clientHeight);
-      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (matchMedia('(pointer:coarse)').matches || w < 800) ? 1.1 : 1.75) * (window.FC28QualityScale || 1));
+      camera.aspect = w / h; camera.updateProjectionMatrix();
       resized = true;
     };
     if ('ResizeObserver' in window) new ResizeObserver(resize).observe(FRAME);
@@ -840,6 +844,14 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
 
   function render() {
     if (!active) return;
+    const requestedScale = window.FC28QualityScale || 1;
+    if (Math.abs(requestedScale - appliedQualityScale) > .015) {
+      const mobileDevice = matchMedia('(pointer:coarse)').matches || FRAME.clientWidth < 800;
+      const cap = mobileDevice ? 1.1 : 1.75;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap) * requestedScale);
+      renderer.setSize(FRAME.clientWidth, FRAME.clientHeight, false);
+      appliedQualityScale = requestedScale;
+    }
     const now = performance.now();
     const dt = Math.min(.05, Math.max(0, (now - lastFrameTime) / 1000));
     lastFrameTime = now;
