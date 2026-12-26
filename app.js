@@ -737,7 +737,7 @@ function update(dt){
  if(Math.abs(ballWorldZ)>MEGA_FIELD_L/2){const defending=ballWorldZ>0?1:0,attacking=1-defending,award=lastTouchTeam===defending?attacking:defending;const restart=award===attacking?"corner":"goalkick";const sx=Math.sign(ballWorldX||1);const restartZ=Math.sign(ballWorldZ)*(restart==="corner"?MEGA_FIELD_L/2-.5:MEGA_FIELD_L/2-5.5);startSetPiece(restart,restart==="corner"?sx*(MEGA_FIELD_W/2-.5)/WORLD_X:0,restartZ/WORLD_Z,award,"OUT");return;}
 }
 
-let cameraMode="broadcast",cameraState={eye:[-82,37,-4],target:[0,.8,0]},lastCameraTime=0;
+let cameraMode="broadcast",cameraState={eye:[-78,54,-4],target:[0,.8,0]},lastCameraTime=0;
 const cameraNames={broadcast:"TV-KAMERA",player:"PRO-KAMERA",wide:"WEITWINKEL"};
 function cycleCamera(){cameraMode=cameraMode==="broadcast"?"player":cameraMode==="player"?"wide":"broadcast";const b=document.getElementById("camera-cycle");if(b){b.innerHTML=`◉ <span>${cameraNames[cameraMode]}</span>`;b.setAttribute("aria-label",`Kamera: ${cameraNames[cameraMode]}`);b.title=`Kamera wechseln · ${cameraNames[cameraMode]}`;}showToast("KAMERA · "+cameraNames[cameraMode]);}
 let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(render);return;}lastRender=t;const sceneTime=t*.001;let w=canvas.clientWidth,h=canvas.clientHeight;const pixelRatio=Math.min(window.devicePixelRatio||1,(window.innerWidth||1200)<700?1.55:2.0);if(canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio)){canvas.width=Math.floor(w*pixelRatio);canvas.height=Math.floor(h*pixelRatio);}gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const portrait=canvas.width<canvas.height;
@@ -761,10 +761,12 @@ let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(re
   eye=[-104,48,centreZ-4];target=[0,.8,centreZ];fov=Math.PI/2.25;
  }
  else{
-  // Camera sits outside the long touchline, slightly above halfway, like the reference image.
-  eye=[-82,37,centreZ-4];
+  // Clear elevated TV broadcast view from the camera-side touchline.
+  // The near-side roof is removed from the camera sightline in real-engine.js.
+  // This tighter framing makes the whole 105 x 68 m pitch fill the game window.
+  eye=[-78,54,centreZ-4];
   target=[0,.8,centreZ];
-  fov=Math.PI/3.75; // 48 degrees: the complete 105 x 68 m pitch fits at 16:9.
+  fov=Math.PI/4.5; // 40 degrees vertical FOV: full pitch stays in frame on wide desktop screens.
  }
  const cameraDt=lastCameraTime?Math.min(.12,(t-lastCameraTime)/1000):.033;lastCameraTime=t;const smooth=1-Math.exp(-cameraDt*(cameraMode==="player"?6.2:3.4));
  for(let i=0;i<3;i++){cameraState.eye[i]+=(eye[i]-cameraState.eye[i])*smooth;cameraState.target[i]+=(target[i]-cameraState.target[i])*smooth;}

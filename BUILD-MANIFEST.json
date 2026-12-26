@@ -1,42 +1,5 @@
 {
-  "version": "1.4.0",
-  "description": "105 x 68 m football pitch with TV broadcast sideline view. Team selection, team data, lineups, formations, kits, AI and controls retained.",
-  "pitch_meters": {
-    "length": 105,
-    "width": 68,
-    "type": "regulation football pitch"
-  },
-  "teams": {
-    "home_players": 11,
-    "away_players": 11,
-    "team_selection": "unchanged",
-    "formations": "unchanged",
-    "player_data": "unchanged"
-  },
-  "camera": {
-    "default": "broadcast",
-    "broadcast_eye_m": [
-      -82,
-      37,
-      -4
-    ],
-    "broadcast_target_m": [
-      0,
-      0.8,
-      0
-    ],
-    "broadcast_fov_degrees": 48,
-    "additional_modes": [
-      "player",
-      "wide"
-    ],
-    "description": "Elevated sideline TV camera around halfway line; gently tracks the match along the pitch."
-  },
-  "ball": {
-    "physics_radius_m": 0.36,
-    "scale": "retained from previous release"
-  },
-  "pwa_cache": "fc28-ultimate-v1.4.0",
+  "version": "1.5.0",
   "files": [
     {
       "path": ".nojekyll",
@@ -45,8 +8,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 1741,
-      "sha256": "24e10cffbd728286609ac4288591ef479c80eb88a41cacf863978d7d8aeb391c"
+      "bytes": 1298,
+      "sha256": "e11a0b9431569cb1fa1aa167def5b3787014614fa3d187e19666a488a554ed87"
     },
     {
       "path": "THIRD_PARTY_ASSETS.md",
@@ -55,8 +18,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 76428,
-      "sha256": "c1e8e4a7942130df4e8e2c8bdbc78768baee87933090bedd5c25a52268992991"
+      "bytes": 76583,
+      "sha256": "fc88a5bce695c83fbd6f68ecf22504ff326aa7b3c0adb6f8f4464211c4419b07"
     },
     {
       "path": "icons/fc28.svg",
@@ -75,13 +38,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 11278,
-      "sha256": "b76a06e5ca8ace5760faff558c1026ac4c9bcc94257df1baafdff0b3854ebf24"
+      "bytes": 11282,
+      "sha256": "730f26d20141c2192d979ce899184060667a0954fdf7f321e75a5ea23897bd47"
     },
     {
       "path": "manifest.webmanifest",
-      "bytes": 787,
-      "sha256": "13f461ea9f4ffc32cffa1bbf29068bd707d7d63f78063536f42f0d21447bb91a"
+      "bytes": 749,
+      "sha256": "91f9adb45e6d2c96a51f93cc7cc7db5709789b5d0abc0e7a50d36513338d907b"
     },
     {
       "path": "pwa.js",
@@ -90,8 +53,8 @@
     },
     {
       "path": "real-engine.js",
-      "bytes": 41645,
-      "sha256": "c0646b46e60a99a4c0a1decd346caa0bbdc7aaca8eaa1a724ccd7cb58d452f09"
+      "bytes": 41944,
+      "sha256": "303936665b33d749f82bfec38853afad5247b5c3e7bc387ec517cde0ca5f1d94"
     },
     {
       "path": "style.css",
@@ -101,7 +64,7 @@
     {
       "path": "sw.js",
       "bytes": 2298,
-      "sha256": "27340699793fd04ccee257f17a9a9dfc595f158d762c853b1a24d687376767df"
+      "sha256": "aec240b96225c610e7834a950b208c96283252e8cf524744e2d1f5d0dcc2472e"
     },
     {
       "path": "textures/football-leather.jpg",

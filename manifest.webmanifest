@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "FC 28 ULTIMATE – TV Broadcast View",
+  "name": "FC 28 ULTIMATE – Open TV Broadcast Camera",
   "short_name": "FC 28",
-  "description": "Fußball-Prototyp mit 105 x 68 m Spielfeld, unveränderten Teams und Formationen, TV-Broadcast-Kamera und installierbarer Offline-Web-App.",
+  "description": "Fußball-Prototyp mit offener TV-Seitenlinienkamera, unberührten Mannschaften und Formation.",
   "lang": "de-DE",
   "start_url": "./",
   "scope": "./",

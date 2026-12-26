@@ -208,8 +208,9 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
         addBox(stadium, x, y, 0, 1.15, .30, halfL + 18, concrete);
         addBox(stadium, x - side * .34, y + .18, 0, .12, .10, halfL + 17, deepConcrete);
       }
-      addBox(stadium, side * (halfW + 34), 7.0, 0, 1.6, 14, FIELD_L + 72, deepConcrete);
-      addBox(stadium, side * (halfW + 32.5), 24.9, 0, 2.8, .8, FIELD_L + 76, deepConcrete);
+      // Keep the outside retaining edge low so it cannot block a broadcast view from the touchline.
+      addBox(stadium, side * (halfW + 34), 1.55, 0, 1.6, 3.1, FIELD_L + 72, deepConcrete);
+      if (side > 0) addBox(stadium, side * (halfW + 32.5), 24.9, 0, 2.8, .8, FIELD_L + 76, deepConcrete);
     }
     // Matching end stands, still low enough for the overhead mega-field camera.
     for (const sign of [-1, 1]) {
@@ -290,10 +291,11 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
 
     const roofMat = new THREE.MeshStandardMaterial({ color: 0x111f2a, roughness: .74, metalness: .26 });
     const beamMat = new THREE.MeshStandardMaterial({ color: 0x51616d, roughness: .48, metalness: .6 });
-    for (const side of [-1, 1]) {
-      addBox(stadium, side * (halfW + 31), 27.1, 0, 7, .85, FIELD_L + 74, roofMat, 0, 0, side * -.08);
-      for (let z = -halfL - 30; z <= halfL + 30; z += 125) addBox(stadium, side * (halfW + 27), 25.3, z, .28, 4.8, .28, beamMat, 0, 0, side * .14);
-    }
+    // Keep the far-side canopy for stadium atmosphere, but leave the near touchline open.
+    // A 7 m deep beam on the camera-side stand sat directly in the TV sightline and hid the field.
+    const farSide = 1;
+    addBox(stadium, farSide * (halfW + 31), 27.1, 0, 7, .85, FIELD_L + 74, roofMat, 0, 0, farSide * -.08);
+    for (let z = -halfL - 30; z <= halfL + 30; z += 125) addBox(stadium, farSide * (halfW + 27), 25.3, z, .28, 4.8, .28, beamMat, 0, 0, farSide * .14);
     for (const sign of [-1, 1]) addBox(stadium, 0, 26.4, sign * (halfL + 32), FIELD_W + 74, .8, 7, roofMat, sign * .07, 0, 0);
     return stadium;
   }
@@ -718,9 +720,9 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     fieldGroup = buildPitch(); scene.add(fieldGroup);
     scene.add(buildStandAndCrowd());
 
-    // External pitch apron and tunnel-level floor.
-    // A compact service apron frames the stadium without becoming a giant dark foreground slab.
-    const apron = new THREE.Mesh(new THREE.PlaneGeometry(FIELD_W + 180, FIELD_L + 180), new THREE.MeshStandardMaterial({ color: 0x172733, roughness: .98 }));
+    // Thin perimeter apron only. The previous +180 m floor became a giant foreground slab
+    // in the TV camera and visually hid most of the pitch.
+    const apron = new THREE.Mesh(new THREE.PlaneGeometry(FIELD_W + 12, FIELD_L + 12), new THREE.MeshStandardMaterial({ color: 0x172733, roughness: .98 }));
     apron.rotation.x = -Math.PI / 2; apron.position.y = -.12; apron.receiveShadow = true; scene.add(apron);
 
     // Broadcast tunnel and corner service structures.
