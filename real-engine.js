@@ -594,8 +594,10 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const c = state.camera;
     if (!c) return;
     const [ex, ey, ez] = c.eye, [tx, ty, tz] = c.target;
-    camera.position.set(ex * sx, ey, ez * sz);
-    camera.lookAt(tx * sx, ty, tz * sz);
+    // app.js already converts match coordinates to regulation metres before publishing
+    // FC28RenderState.camera. Scaling them again moved the camera outside the stadium.
+    camera.position.set(ex, ey, ez);
+    camera.lookAt(tx, ty, tz);
     camera.fov = THREE.MathUtils.radToDeg(c.fov || (Math.PI / 3.1));
     camera.aspect = c.aspect || FRAME.clientWidth / Math.max(1, FRAME.clientHeight);
     camera.updateProjectionMatrix();

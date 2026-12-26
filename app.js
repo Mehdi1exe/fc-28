@@ -339,8 +339,9 @@ const TEAM_CATALOG=[
 let selectedTeams=[TEAM_CATALOG[0],TEAM_CATALOG[1]];
 let selectedLegendRonaldo=false;
 const FORMATION_COORDS={
- "4-3-3":[[-16,-29],[-5,-32],[5,-32],[16,-29],[-13,-17],[0,-20],[13,-17],[-12,-7],[12,-7],[0,-2.8]],
- "4-2-3-1":[[-16,-29],[-5,-32],[5,-32],[16,-29],[-8,-18],[8,-18],[-14,-9],[0,-11],[14,-9],[0,-2.8]]
+ // Wider, more natural spacing uses more of the regulation 68 m pitch width.
+ "4-3-3":[[-18,-29],[-6,-32],[6,-32],[18,-29],[-15,-17],[0,-20],[15,-17],[-17,-7],[17,-7],[0,-2.8]],
+ "4-2-3-1":[[-18,-29],[-6,-32],[6,-32],[18,-29],[-10,-18],[10,-18],[-18,-9],[0,-11],[18,-9],[0,-2.8]]
 };
 function makeTeam(team){
  const data=selectedTeams[team],coords=FORMATION_COORDS[data.formation]||FORMATION_COORDS["4-3-3"],roster=data.players;
@@ -683,11 +684,12 @@ function update(dt){
  if(Math.abs(ball.z)>42.1){const defending=ball.z>0?1:0,attacking=1-defending,award=lastTouchTeam===defending?attacking:defending;const restart=award===attacking?"corner":"goalkick";const sx=Math.sign(ball.x||1);startSetPiece(restart,restart==="corner"?sx*24.3:0,restart==="corner"?Math.sign(ball.z)*40.8:Math.sign(ball.z)*35.8,award,"OUT");return;}
 }
 
-let cameraMode="broadcast",cameraState={eye:[-52,32,-14],target:[0,1,0]},lastCameraTime=0;
+let cameraMode="broadcast",cameraState={eye:[-42,54,-7],target:[0,.9,0]},lastCameraTime=0;
 const cameraNames={broadcast:"TV-KAMERA",player:"PRO-KAMERA",wide:"WEITWINKEL"};
 function cycleCamera(){cameraMode=cameraMode==="broadcast"?"player":cameraMode==="player"?"wide":"broadcast";const b=document.getElementById("camera-cycle");if(b){b.innerHTML=`◉ <span>${cameraNames[cameraMode]}</span>`;b.setAttribute("aria-label",`Kamera: ${cameraNames[cameraMode]}`);b.title=`Kamera wechseln · ${cameraNames[cameraMode]}`;}showToast("KAMERA · "+cameraNames[cameraMode]);}
 let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(render);return;}lastRender=t;const sceneTime=t*.001;let w=canvas.clientWidth,h=canvas.clientHeight;const pixelRatio=Math.min(window.devicePixelRatio||1,(window.innerWidth||1200)<700?1.55:2.0);if(canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio)){canvas.width=Math.floor(w*pixelRatio);canvas.height=Math.floor(h*pixelRatio);}gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const portrait=canvas.width<canvas.height;
  const aspect=canvas.width/canvas.height,ballWorldX=ball.x*WORLD_X,ballWorldZ=ball.z*WORLD_Z;
+ const centreZ=ballWorldZ*.22; // Track the match gently while keeping both goals and the wide formations in view.
  let eye,target,fov;
  if(cameraMode==="player"&&user){
   const fx=Math.sin(user.dir),fz=Math.cos(user.dir),px=user.x*WORLD_X,pz=user.z*WORLD_Z;
@@ -695,24 +697,22 @@ let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(re
   target=[px+fx*5.3,1.25,pz+fz*5.3];fov=portrait?Math.PI/2.40:Math.PI/3.05;
  }
  else if(cameraMode==="wide"){
-  eye=portrait?[0,72,ballWorldZ-72]:[-78,48,ballWorldZ-15];
-  target=[ballWorldX*.08,0,ballWorldZ+7];fov=portrait?Math.PI/2.35:Math.PI/3.0;
+  // Elevated sideline camera inside the stadium footprint; the whole regulation pitch stays visible.
+  if(portrait){eye=[0,91,centreZ-12];target=[0,0,centreZ];fov=Math.PI/2.55;}
+  else{eye=[-42,66,centreZ-7];target=[0,.6,centreZ];fov=Math.PI/5.0;}
  }
  else if(portrait){
-  // Portrait devices get a behind-the-attack view, so movement and goal direction are easy to read.
-  eye=[ballWorldX*.10,37,ballWorldZ-54];
-  target=[ballWorldX*.08,0,ballWorldZ+13];fov=Math.PI/2.50;
+  // Portrait view looks over the end stand from above its roof, never from behind a wall.
+  eye=[0,66,ballWorldZ-43];
+  target=[ballWorldX*.06,0,ballWorldZ+4];fov=Math.PI/2.35;
  }
  else {
-  const pressure=clamp((ballWorldZ-4)/43,0,1);
-  const drift=clamp(ball.vz*WORLD_Z*.14,-2.8,2.8);
-  // Higher sideline broadcast camera: the full pitch reads like a televised match,
-  // while the player and ball remain large enough to follow on a laptop screen.
-  const sideDistance=60-pressure*3.0;
-  const height=36-pressure*1.5;
-  eye=[-sideDistance,height,ballWorldZ-13-drift];
-  target=[ballWorldX*.08,.8,ballWorldZ+3.5+clamp(ball.vz*WORLD_Z*.08,-1.8,1.8)];
-  fov=aspect<1.45?Math.PI/2.48:Math.PI/3.18;
+  // Upper-tier broadcast camera. x=-42 m is inside the stadium, in front of the outer stand wall.
+  // The target follows only 22% of the ball's depth so the full 105 x 68 m pitch remains in frame.
+  const cameraZ=centreZ-7;
+  eye=[-42,54,cameraZ];
+  target=[ballWorldX*.04,.9,centreZ];
+  fov=aspect<1.45?Math.PI/2.48:Math.PI/4.28;
  }
  const cameraDt=lastCameraTime?Math.min(.12,(t-lastCameraTime)/1000):.033;lastCameraTime=t;const smooth=1-Math.exp(-cameraDt*(cameraMode==="player"?6.2:3.4));
  for(let i=0;i<3;i++){cameraState.eye[i]+=(eye[i]-cameraState.eye[i])*smooth;cameraState.target[i]+=(target[i]-cameraState.target[i])*smooth;}

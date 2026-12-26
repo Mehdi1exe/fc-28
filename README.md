@@ -1,6 +1,16 @@
-# FC 28 ULTIMATE — Realism & CR7 Legends 0.9
+# FC 28 ULTIMATE — Full Pitch & Camera Fix 1.0
 
 Fan-made browser football prototype. Not affiliated with EA SPORTS.
+
+
+## What changed in 1.0 — full-pitch camera fix
+
+- Fixed a critical double-scaling bug: `app.js` already publishes camera coordinates in metres, but the Three.js renderer multiplied those coordinates by the pitch scale a second time. This placed the camera outside the stadium behind the large side/end walls. The Three.js camera now consumes the published world coordinates unchanged.
+- Repositioned the default TV camera to the upper side stand, inside the stadium perimeter, with a tighter broadcast field of view and gentle ball tracking.
+- Reworked the wide camera to show the full regulation pitch from an elevated sideline angle.
+- Kept the portrait camera above the end stand roof instead of behind its wall.
+- Increased formation width so both teams use more of the 68 m pitch width and have more running lanes.
+- The pitch remains a full-size 105 × 68 m football field, with 7.32 × 2.44 m goals. A 1000 × 1000 m field would be far beyond real football dimensions and would make players and goals look tiny; the fix makes the actual full-size pitch visible and playable.
 
 ## What changed in 0.9
 

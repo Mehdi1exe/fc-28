@@ -1,78 +1,108 @@
 {
-  "version": "0.9.0",
-  "description": "CR7 legend player-card integration, selectable home striker, Meshopt decoder fix for rigged player GLBs, updated offline image cache.",
-  "files": {
-    ".nojekyll": {
+  "version": "1.0.0",
+  "description": "Fixed world-space camera scaling; full-size pitch framed from inside stadium; wide formations; PWA cache cleanup preserves downloaded 3D model assets.",
+  "pitch_meters": {
+    "length": 105,
+    "width": 68
+  },
+  "goal_meters": {
+    "width": 7.32,
+    "height": 2.44
+  },
+  "player_count": {
+    "home": 11,
+    "away": 11
+  },
+  "files": [
+    {
+      "path": ".nojekyll",
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
-    "README.md": {
-      "bytes": 3292,
-      "sha256": "6e7c5d1b1871eaaa75ff087bd6444a391b49b7209f281ab8988a38aab5bdf486"
+    {
+      "path": "README.md",
+      "bytes": 4380,
+      "sha256": "a4e6ef4213c52a08b82d433391374ef226ffa763ba55c970587b2dd36acb8467"
     },
-    "THIRD_PARTY_ASSETS.md": {
+    {
+      "path": "THIRD_PARTY_ASSETS.md",
       "bytes": 1400,
       "sha256": "ccb627a4a652a56654e4c1d0f9119c071bd03c39b2022fe1696b6d0ef8cea0e7"
     },
-    "app.js": {
-      "bytes": 72434,
-      "sha256": "496bf3984d829ede79238eef1176118d21d0c50c283497329f0d268a7f929a9c"
+    {
+      "path": "app.js",
+      "bytes": 72538,
+      "sha256": "588b9a5e06965d62767d100f2b86d5c362fb133a23d6703e3a94627f84c2cc60"
     },
-    "icons/fc28.svg": {
+    {
+      "path": "icons/fc28.svg",
       "bytes": 1403,
       "sha256": "c089ba794e30dadcda5e396ec3bb066b74e219236f253d408be07fdd50607a66"
     },
-    "icons/icon-192.png": {
+    {
+      "path": "icons/icon-192.png",
       "bytes": 19667,
       "sha256": "6c3c25e26d6880e8541bf4de9d36e0771f920ce19b30c491450be85f425dfc80"
     },
-    "icons/icon-512.png": {
+    {
+      "path": "icons/icon-512.png",
       "bytes": 77595,
       "sha256": "6d0c77301d60da0c97f1a6b14ecaab0d0693a7ac7dea1eb8d6fa0c4bf1a660cb"
     },
-    "index.html": {
-      "bytes": 11244,
-      "sha256": "1cc12223945259d1aa9f13de126c5ba01e5db5bf04db16fbdbef4fa32a4ad76e"
+    {
+      "path": "index.html",
+      "bytes": 11250,
+      "sha256": "c8c620d0542d41dd9ec391e8c1b9eec57de342d0e329447635308f52a87addb8"
     },
-    "manifest.webmanifest": {
-      "bytes": 824,
-      "sha256": "af60b2f3d4242a7a8224963b70af3312ad3c0b78c5389665ab93d978325f57d5"
+    {
+      "path": "manifest.webmanifest",
+      "bytes": 897,
+      "sha256": "b1941787a6ef4bf7b56bbcdb5c769dd104f0db19d56ebd57069433c1c6d1675e"
     },
-    "pwa.js": {
+    {
+      "path": "pwa.js",
       "bytes": 2599,
       "sha256": "f9f3cf40840c01c2c168cef0aec4a02660cb0db250767a7c03270e84550ad8fd"
     },
-    "real-engine.js": {
-      "bytes": 31304,
-      "sha256": "771d275d5dc3ec656c2073f8caf0ff46be22999d44deb987389eaf25a0e260a2"
+    {
+      "path": "real-engine.js",
+      "bytes": 31460,
+      "sha256": "bc9d3d2007061c8f84e83e3ae510f80f39a5e6135ec164c6e91c24659c8824bb"
     },
-    "style.css": {
+    {
+      "path": "style.css",
       "bytes": 29266,
       "sha256": "e7fb762829a7c5ab55225e443327ff299533be39a80f439f8c30c208c5080192"
     },
-    "sw.js": {
-      "bytes": 2289,
-      "sha256": "2ccf844f2e97d0e63e8344e583a26840843f2ec078dd4c39dd60b24b0af8e75a"
+    {
+      "path": "sw.js",
+      "bytes": 2298,
+      "sha256": "6d4f46bb9ead48ef8bbcaa22612ee5df3bd56c338b3d62046bccdc00d7f966ee"
     },
-    "textures/football-leather.jpg": {
+    {
+      "path": "textures/football-leather.jpg",
       "bytes": 45052,
       "sha256": "55cd7ee8786099d2c2dd9d4c818904bef599fcdfc5dec53e4a0a7a53e2d2be38"
     },
-    "textures/kit-knit.jpg": {
+    {
+      "path": "textures/kit-knit.jpg",
       "bytes": 59692,
       "sha256": "3e6237c8577a9587bd4bd12daae5e3fda90670ee759566bf64e0e164c78bc55e"
     },
-    "textures/skin-microdetail.jpg": {
+    {
+      "path": "textures/skin-microdetail.jpg",
       "bytes": 28362,
       "sha256": "8f1ab138a2558f2406028f8897a04ea488bd6b300e2a6c24fe86f09fad67e21e"
     },
-    "textures/stadium-grass.jpg": {
+    {
+      "path": "textures/stadium-grass.jpg",
       "bytes": 220116,
       "sha256": "e962512ae7ac7f69a067240fe5b4bca49babb3782f74e1b9762085dd45796306"
     },
-    "textures/stadium-seats.jpg": {
+    {
+      "path": "textures/stadium-seats.jpg",
       "bytes": 50113,
       "sha256": "d87cdb5b2f368346712a0bd92b22140cde3bd59e2eed15ef3ddeff5e46d74ba1"
     }
-  }
+  ]
 }
