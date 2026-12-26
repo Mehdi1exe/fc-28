@@ -339,9 +339,10 @@ const TEAM_CATALOG=[
 let selectedTeams=[TEAM_CATALOG[0],TEAM_CATALOG[1]];
 let selectedLegendRonaldo=false;
 const FORMATION_COORDS={
- // Wider, more natural spacing uses more of the regulation 68 m pitch width.
- "4-3-3":[[-18,-29],[-6,-32],[6,-32],[18,-29],[-15,-17],[0,-20],[15,-17],[-17,-7],[17,-7],[0,-2.8]],
- "4-2-3-1":[[-18,-29],[-6,-32],[6,-32],[18,-29],[-10,-18],[10,-18],[-18,-9],[0,-11],[18,-9],[0,-2.8]]
+ // Expanded, pitch-wide formations. Players use nearly the full width and keep clearer lanes.
+ // Coordinates remain inside the regulation pitch; the teams are spread out rather than stacked.
+ "4-3-3":[[-23,-33],[-8,-35],[8,-35],[23,-33],[-20,-19],[0,-21],[20,-19],[-23,-5],[0,-3.8],[23,-5]],
+ "4-2-3-1":[[-23,-33],[-8,-35],[8,-35],[23,-33],[-11,-19],[11,-19],[-23,-9],[0,-11],[23,-9],[0,-3.8]]
 };
 function makeTeam(team){
  const data=selectedTeams[team],coords=FORMATION_COORDS[data.formation]||FORMATION_COORDS["4-3-3"],roster=data.players;
@@ -644,12 +645,31 @@ function updateRedAI(dt){
  }
  const redGK=red.find(p=>p.gk);if(redGK)updateKeeper(redGK,dt);
 }
+function separatePlayers(){
+ const active=[...blue,...red].filter(p=>!p.gk);
+ const minGap=2.8;
+ for(let pass=0;pass<3;pass++){
+  for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
+   const a=active[i],b=active[j];
+   if(a.team!==b.team)continue;
+   const dx=(b.x-a.x)*WORLD_X,dz=(b.z-a.z)*WORLD_Z,d=Math.hypot(dx,dz);
+   if(d<.001||d>=minGap)continue;
+   const push=(minGap-d)*.34,nx=dx/d,nz=dz/d;
+   if(a.user||a===ballOwner){b.x=clamp(b.x+nx*push/WORLD_X,-25.5,25.5);b.z=clamp(b.z+nz*push/WORLD_Z,-40.5,40.5);}
+   else if(b.user||b===ballOwner){a.x=clamp(a.x-nx*push/WORLD_X,-25.5,25.5);a.z=clamp(a.z-nz*push/WORLD_Z,-40.5,40.5);}
+   else{
+    const half=push*.5;a.x=clamp(a.x-nx*half/WORLD_X,-25.5,25.5);a.z=clamp(a.z-nz*half/WORLD_Z,-40.5,40.5);
+    b.x=clamp(b.x+nx*half/WORLD_X,-25.5,25.5);b.z=clamp(b.z+nz*half/WORLD_Z,-40.5,40.5);
+   }
+  }
+ }
+}
 function updateBlueSupport(dt){
  for(const p of blue){if(p.user)continue;if(p.gk){updateKeeper(p,dt);continue;}
    let tx=p.homeX,tz=p.homeZ;
-   if(ballOwner&&ballOwner.team===0){tx=p.homeX*.6+ballOwner.x*.32;tz=clamp(p.homeZ+(ballOwner.z-p.homeZ)*.30,-32,33);}
-   else if(ballOwner&&ballOwner.team===1){tx=p.homeX*.78;tz=clamp(p.homeZ+(ballOwner.z-p.homeZ)*.22,-34,34);}
-   else{tx=p.homeX*.86+ball.x*.08;tz=p.homeZ*.90+ball.z*.08;}
+   if(ballOwner&&ballOwner.team===0){tx=p.homeX*.82+ballOwner.x*.18;tz=clamp(p.homeZ+(ballOwner.z-p.homeZ)*.30,-35,35);}
+   else if(ballOwner&&ballOwner.team===1){tx=p.homeX*.88;tz=clamp(p.homeZ+(ballOwner.z-p.homeZ)*.22,-36,36);}
+   else{tx=p.homeX*.92+ball.x*.04;tz=p.homeZ*.93+ball.z*.07;}
    moveToward(p,tx,tz,2.45+(p.pace||75)*.008,dt);
  }
 }
@@ -669,12 +689,13 @@ function update(dt){
  const dx=horizontalInputAxis(keys),dz=(keys.w?1:0)-(keys.s?1:0)+touchAxisY,l=Math.hypot(dx,dz)||1;
  const moving=Math.hypot(dx,dz)>.01,sprinting=!!keys.shift&&moving&&stamina>1,playerPace=(user.pace||75),baseSpeed=5.9+playerPace*.017+(user.overall||85)*.012,speed=sprinting?baseSpeed*1.48:baseSpeed;
  stamina=clamp(stamina+(sprinting?-25:12)*dt,0,100);staminaFill.style.width=stamina.toFixed(0)+"%";staminaValue.textContent=Math.round(stamina)+"%";staminaFill.style.background=stamina<22?"linear-gradient(90deg,#ff665f,#ffbd62)":"linear-gradient(90deg,#50e0a1,#c8f76a)";
- user.x=clamp(user.x+dx/l*speed*dt,currentMode==="penalty"?-4:-24,currentMode==="penalty"?4:24);user.z=clamp(user.z+dz/l*speed*dt,currentMode==="penalty"?25:-39,currentMode==="penalty"?33:39);user.anim=moving?(sprinting?1:.72):.025;if(moving)user.dir=Math.atan2(dx,dz);
+ user.x=clamp(user.x+dx/l*speed*dt,currentMode==="penalty"?-4:-25.3,currentMode==="penalty"?4:25.3);user.z=clamp(user.z+dz/l*speed*dt,currentMode==="penalty"?25:-39,currentMode==="penalty"?33:39);user.anim=moving?(sprinting?1:.72):.025;if(moving)user.dir=Math.atan2(dx,dz);
  // The player can win a loose ball and keep close control while dribbling.
  if(!ballOwner&&ball.y<1.25&&Math.hypot(ball.x-user.x,ball.z-user.z)<1.45&&Math.hypot(ball.vx,ball.vz)<5){ballOwner=user;ball.vx=ball.vy=ball.vz=0;}
  if(ballOwner===user){lastTouchTeam=0;ball.x=user.x+Math.sin(user.dir)*.82;ball.z=user.z+Math.cos(user.dir)*.82;ball.y=.13;ball.vx=ball.vy=ball.vz=0;}
  if(ballOwner&&ballOwner.team===1)lastTouchTeam=1;
  updateBlueSupport(dt);if(currentMode==="penalty"){const keeper=red.find(p=>p.gk);if(keeper)updateKeeper(keeper,dt);}else if(currentMode!=="training")updateRedAI(dt);
+ separatePlayers();
  if(ballOwner&&ballOwner.team===1){const stealDist=Math.hypot(ballOwner.x-user.x,ballOwner.z-user.z);if(stealDist<1.15&&aiStealCooldown<=0){ballOwner=null;ball.x=user.x;ball.z=user.z+.6;ball.y=.13;ballOwner=user;aiStealCooldown=.8;showToast("BALL EROBERT!");}}
  if(currentMode==="penalty"&&penaltyInFlight&&!celebration){penaltyFlightTimer-=dt;if(penaltyFlightTimer<=0)finishPenaltyAttempt();}
  if(ballOwner===null){ball.vy-=18*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.z+=ball.vz*dt;if(ball.y<BALL_RADIUS+.01){ball.y=BALL_RADIUS+.01;if(ball.vy<0)ball.vy*=-.28;ball.vx*=.985;ball.vz*=.985;}}
@@ -691,8 +712,8 @@ let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(re
  const aspect=canvas.width/canvas.height,ballWorldX=ball.x*WORLD_X,ballWorldZ=ball.z*WORLD_Z;
  // Preserve a field-filling horizontal view on ultrawide desktops, laptops and tablets.
  // The vertical FOV expands on narrower landscape screens so both touchlines and goals stay visible.
- const landscapeFov=2*Math.atan(Math.tan(19*Math.PI/180)*(2.91/Math.max(1.0,aspect)));
- const centreZ=ballWorldZ*.22; // Track the match gently while keeping both goals and the wide formations in view.
+ const landscapeFov=2*Math.atan(Math.tan(10.6*Math.PI/180)*(2.91/Math.max(1.0,aspect)));
+ const centreZ=ballWorldZ*.10; // Gentle tracking keeps all four touchline corners inside the tighter TV framing.
  let eye,target,fov;
  if(cameraMode==="player"&&user){
   const fx=Math.sin(user.dir),fz=Math.cos(user.dir),px=user.x*WORLD_X,pz=user.z*WORLD_Z;
@@ -702,8 +723,8 @@ let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(re
  else if(cameraMode==="wide"){
   // Pitch-first sideline view. The camera is outside and ABOVE the side-stand roof,
   // not embedded in the seats; the complete 105 x 68 m field stays in frame.
-  if(portrait){eye=[0,91,centreZ-12];target=[0,0,centreZ];fov=Math.PI/2.55;}
-  else{eye=[-74,68,centreZ];target=[0,.6,centreZ];fov=landscapeFov;}
+  if(portrait){eye=[0,100,centreZ-12];target=[0,0,centreZ];fov=Math.PI/2.72;}
+  else{eye=[-120,82,centreZ];target=[0,.6,centreZ];fov=landscapeFov;}
  }
  else if(portrait){
   // Portrait view looks over the end-stand roof, keeping the complete goal-to-goal axis visible.
@@ -711,10 +732,10 @@ let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(re
   target=[ballWorldX*.06,0,ballWorldZ+4];fov=Math.PI/2.35;
  }
  else {
-  // TV camera sits beyond the near stand (x=-72 m) and above its roof (y=65 m).
-  // This avoids the stand wall that previously filled the camera view.
+  // Elevated broadcast camera outside the stadium, zoomed optically so the entire pitch
+  // fills the wide desktop play area without cropping the four corners.
   const cameraZ=centreZ;
-  eye=[-72,65,cameraZ];
+  eye=[-116,78,cameraZ];
   target=[ballWorldX*.025,.9,centreZ];
   fov=aspect<1.45?Math.PI/2.48:landscapeFov;
  }
@@ -724,6 +745,7 @@ let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(re
  const visiblePlayers=[...blue,...red].filter(p=>currentMode!=="penalty"||p.user||p.gk).map(p=>({
   x:p.x,y:0,z:p.z,dir:p.dir||0,anim:p.anim||0,action:p.action||"",actionTimer:p.actionTimer||0,
   team:p.team,teamColor:p.gk?C.gk:selectedTeams[p.team].colors.kit,
+  teamKit:p.gk?{kit:C.gk,trim:[1,.96,.72],shorts:[.08,.12,.17],socks:C.gk,number:[.05,.08,.12]}:selectedTeams[p.team].colors,
   name:p.name||"Spieler",number:p.number||10,user:!!p.user,gk:!!p.gk,
   heightScale:p.heightScale||1,bodyWidth:p.bodyWidth||1,
   celebrating:!!(celebration&&celebration.team===p.team&&celebration.timer>0)

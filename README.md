@@ -1,7 +1,17 @@
-# FC 28 ULTIMATE — Giant Pitch Camera Update 1.1
+# FC 28 ULTIMATE — Big Match Feel Update 1.2
 
 Fan-made browser football prototype. Not affiliated with EA SPORTS.
 
+## What changed in 1.2 — space, kits and movement
+
+- Expanded the 4-3-3 and 4-2-3-1 formations across almost the full pitch width, with deeper defensive, midfield and forward lanes.
+- Added a lightweight same-team player-separation pass so teammates do not pile into the same few metres around the ball, without blocking opponent tackles.
+- Added visible team-coloured jersey overlays, short sleeves, shorts, socks, boots, trim and shirt numbers for all 22 players. This guarantees both teams have a clear kit even when an external model has inconsistent material names.
+- Increased the normalized player height to approximately 1.90 m while keeping realistic human proportions.
+- Added procedural fallback animation for models without named walk/run/idle clips: alternating leg and arm movement, lowered shoulders for T-pose exports, idle motion, jump/fall poses, sprint cycles and goal-celebration poses where the source skeleton exposes common bone names.
+- Reframed TV and wide cameras from elevated positions beyond the stadium. At a 2.92:1 desktop viewport, the four pitch corners remain in the camera frustum while the pitch uses nearly the full width of the match view.
+- Retained the real 105 × 68 m pitch and regulation-size goals; the camera zoom, not unrealistic field dimensions, makes the field larger on screen.
+- Bumped the PWA shell and 3D model cache to 1.2.0 so GitHub Pages and installed copies replace the previous version.
 
 ## What changed in 1.1 — pitch fills the game view
 
@@ -52,3 +62,7 @@ The card uses a photo of Cristiano Ronaldo in Al Nassr kit from 2023. The 99 ove
 ## Graphics truthfully
 
 This version uses full rigged 3D athlete characters with embedded textures and animation support rather than the previous home-built primitive figures. The source models are optimized low-poly real-time assets, not photogrammetry scans or photoreal EA FC player scans. This is a material visual upgrade, but it does not claim to match EA FC 27's proprietary character models, motion capture, lighting, or production assets. The game package stays compact because the Three.js runtime and GLB model files are downloaded separately and cached by the browser.
+
+## Notes on player clothing and animation
+
+The new jersey/shorts/socks/boots layer is procedurally generated in Three.js for each of the 22 athletes and tinted from the selected team's kit palette. It is an added visual layer over the rigged athlete models; source-model meshes are retained, and the extra shell guarantees a visible team uniform even if an external GLB's material labels do not identify its shirt correctly. The procedural movement fallback drives commonly named Mixamo-style leg, arm, forearm and spine bones when the corresponding clip is not available. Exact motion still depends on the bones and animation clips provided by each external GLB.

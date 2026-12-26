@@ -31,6 +31,9 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
   let lastFrameTime = performance.now();
   let active = false;
   let resized = false;
+  const poseEuler = new THREE.Euler();
+  const poseQuaternion = new THREE.Quaternion();
+  const poseZAxis = new THREE.Vector3(0, 0, 1);
 
   const playerCanvas = document.createElement('canvas');
   playerCanvas.id = 'real-players-canvas';
@@ -391,7 +394,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const cacheKey = new Request(new URL(`./__fc28_${source.id}.glb`, location.href).href);
     if ('caches' in window) {
       try {
-        const cache = await caches.open('fc28-realism-assets-v0.9');
+        const cache = await caches.open('fc28-realism-assets-v1.2.0');
         const cached = await cache.match(cacheKey);
         if (cached) return await cached.arrayBuffer();
       } catch (err) { console.warn('FC 28 model-cache read:', err); }
@@ -401,7 +404,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const copy = response.clone();
     if ('caches' in window) {
       try {
-        const cache = await caches.open('fc28-realism-assets-v0.9');
+        const cache = await caches.open('fc28-realism-assets-v1.2.0');
         await cache.put(cacheKey, copy);
       } catch (err) { console.warn('FC 28 model-cache write:', err); }
     }
@@ -423,16 +426,125 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
       });
   }
 
+  const kitNumberTextures = new Map();
+  function rgbColor(rgb, fallback = 0x246db6) {
+    if (!Array.isArray(rgb) || rgb.length < 3) return new THREE.Color(fallback);
+    return new THREE.Color().setRGB(
+      THREE.MathUtils.clamp(rgb[0], 0, 1),
+      THREE.MathUtils.clamp(rgb[1], 0, 1),
+      THREE.MathUtils.clamp(rgb[2], 0, 1),
+      THREE.SRGBColorSpace
+    );
+  }
+
+  function makeNumberTexture(number, textColor) {
+    const key = `${number}-${textColor}`;
+    if (kitNumberTextures.has(key)) return kitNumberTextures.get(key);
+    const canvas = document.createElement('canvas');
+    canvas.width = 128; canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 128, 128);
+    ctx.font = '900 italic 92px Arial';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.24)';
+    ctx.strokeText(String(number || 10), 64, 67);
+    ctx.fillStyle = textColor; ctx.fillText(String(number || 10), 64, 67);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    kitNumberTextures.set(key, texture);
+    return texture;
+  }
+
+  // Add a visible, team-coloured match kit over source models whose clothing materials
+  // are inconsistent. The shell is scaled back to metres so every player gets the same kit fit.
+  function createKitOverlay(root, playerData, modelScale) {
+    const kit = playerData.teamKit || { kit: playerData.teamColor };
+    const shirtColor = rgbColor(kit.kit || playerData.teamColor);
+    const trimColor = rgbColor(kit.trim, 0xf2f5f8);
+    const shortsColor = rgbColor(kit.shorts, 0x172b3b);
+    const socksColor = rgbColor(kit.socks || kit.kit || playerData.teamColor);
+    const numberColor = rgbColor(kit.number, 0xf7fbff);
+    const lum = numberColor.r * .2126 + numberColor.g * .7152 + numberColor.b * .0722;
+    const ink = (shirtColor.r * .2126 + shirtColor.g * .7152 + shirtColor.b * .0722) > .53 ? '#102032' : '#f7fbff';
+    const fabric = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: .8, metalness: .015 });
+    const trim = new THREE.MeshStandardMaterial({ color: trimColor, roughness: .72 });
+    const shortsMat = new THREE.MeshStandardMaterial({ color: shortsColor, roughness: .86 });
+    const socksMat = new THREE.MeshStandardMaterial({ color: socksColor, roughness: .84 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x101b23, roughness: .56, metalness: .04 });
+    const group = new THREE.Group();
+    group.name = 'FC28-team-kit';
+    group.scale.setScalar(1 / Math.max(.0001, modelScale));
+
+    const addCloth = (geometry, material, position, rotation = [0, 0, 0]) => {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(...position); mesh.rotation.set(...rotation);
+      mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh);
+      return mesh;
+    };
+
+    // Jersey: shaped torso, two short sleeves, collar and shoulder piping.
+    const jersey = addCloth(new THREE.CapsuleGeometry(.218, .40, 5, 14), fabric, [0, 1.29, 0]);
+    const sleeveGeo = new THREE.CapsuleGeometry(.092, .17, 4, 10);
+    const leftSleeve = addCloth(sleeveGeo, fabric, [-.315, 1.48, 0], [0, 0, Math.PI / 2]);
+    const rightSleeve = addCloth(sleeveGeo, fabric, [.315, 1.48, 0], [0, 0, -Math.PI / 2]);
+    const collar = addCloth(new THREE.TorusGeometry(.105, .018, 6, 18), trim, [0, 1.68, 0]);
+    collar.rotation.x = Math.PI / 2;
+    addCloth(new THREE.BoxGeometry(.035, .43, .012), trim, [-.105, 1.30, .208]);
+    addCloth(new THREE.BoxGeometry(.035, .43, .012), trim, [.105, 1.30, .208]);
+
+    // Shorts, long socks and boots make both teams visibly dressed from head to toe.
+    addCloth(new THREE.CylinderGeometry(.235, .215, .34, 16, 1), shortsMat, [0, .735, 0]);
+    for (const side of [-1, 1]) {
+      addCloth(new THREE.CylinderGeometry(.072, .082, .42, 12, 1), socksMat, [side * .125, .355, 0]);
+      addCloth(new THREE.BoxGeometry(.17, .105, .29), shoeMat, [side * .125, .105, .055]);
+      addCloth(new THREE.BoxGeometry(.025, .24, .018), trim, [side * .125, .355, .084]);
+    }
+
+    // A readable shirt number on the back of the jersey.
+    const numberMat = new THREE.MeshBasicMaterial({
+      map: makeNumberTexture(playerData.number || 10, ink), transparent: true,
+      depthWrite: false, side: THREE.DoubleSide
+    });
+    addCloth(new THREE.PlaneGeometry(.205, .245), numberMat, [0, 1.31, -.221], [0, Math.PI, 0]);
+
+    root.add(group);
+    return { group, jersey, leftSleeve, rightSleeve, phase: 0 };
+  }
+
+  function findPlayerBones(root) {
+    const all = [];
+    root.traverse(obj => { if (obj.isBone) all.push(obj); });
+    const normalized = value => (value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const find = patterns => all.find(bone => patterns.some(pattern => pattern.test(normalized(bone.name)))) || null;
+    const entries = {
+      leftThigh: find([/leftupleg$/, /leftthigh$/, /thighl$/, /uplegl$/]),
+      rightThigh: find([/rightupleg$/, /rightthigh$/, /thighr$/, /uplegr$/]),
+      leftShin: find([/leftleg$/, /leftcalf$/, /calfl$/, /lowerlegl$/]),
+      rightShin: find([/rightleg$/, /rightcalf$/, /calfr$/, /lowerlegr$/]),
+      leftArm: find([/leftarm$/, /upperarml$/, /arml$/]),
+      rightArm: find([/rightarm$/, /upperarmr$/, /armr$/]),
+      leftForearm: find([/leftforearm$/, /forearml$/, /lowerarml$/]),
+      rightForearm: find([/rightforearm$/, /forearmr$/, /lowerarmr$/]),
+      spine: find([/spine2$/, /chest$/, /spine1$/, /spine$/])
+    };
+    const rest = new Map();
+    for (const bone of Object.values(entries)) if (bone && !rest.has(bone)) rest.set(bone, bone.quaternion.clone());
+    return { entries, rest };
+  }
+
   function createPlayerInstance(gltf, playerData, key) {
     const root = SkeletonUtils.clone(gltf.scene);
     root.name = `FC28-player-${key}`;
     const box = new THREE.Box3().setFromObject(root);
     const size = new THREE.Vector3(); box.getSize(size);
-    const desiredHeight = 1.84 * (playerData.heightScale || 1);
+    const desiredHeight = 1.90 * (playerData.heightScale || 1);
     const modelScale = desiredHeight / Math.max(.01, size.y);
     root.scale.setScalar(modelScale);
     root.position.y = -box.min.y * modelScale;
     applyTeamKit(root, playerData.teamColor);
+    const uniform = createKitOverlay(root, playerData, modelScale);
+    const bones = findPlayerBones(root);
     const mixer = new THREE.AnimationMixer(root);
     const clips = gltf.animations || [];
     const animations = {
@@ -444,7 +556,9 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
       fall: chooseClip(clips, ['fall', 'hit', 'hurt', 'down'])
     };
     const phaseSeed = key.split('').reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 7);
-    const instance = { root, mixer, animations, current: null, action: null, key, baseScale: modelScale, baseY: -box.min.y * modelScale, modelVariant: playerData.modelVariant || 0, phase: (phaseSeed % 1000) / 1000 * 2.4, phaseApplied: false, data: playerData };
+    const phase = (phaseSeed % 1000) / 1000 * Math.PI * 2;
+    uniform.phase = phase;
+    const instance = { root, mixer, animations, bones, uniform, current: null, action: null, key, baseScale: modelScale, baseY: -box.min.y * modelScale, modelVariant: playerData.modelVariant || 0, phase, data: playerData };
     root.userData.fc28 = instance;
     return instance;
   }
@@ -468,8 +582,52 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     return a.idle || a.walk || a.run;
   }
 
+  function applyProceduralPose(instance, p, now) {
+    const { entries, rest } = instance.bones;
+    const moving = (p.anim || 0) > .10;
+    const sprinting = (p.anim || 0) > .62;
+    const stride = sprinting ? .76 : moving ? .42 : .035;
+    const phase = now * (sprinting ? .013 : moving ? .009 : .0018) + instance.phase;
+    const swing = Math.sin(phase) * stride;
+    const jump = p.action === 'jump' ? .34 : 0;
+    const cheer = p.celebrating ? 1 : 0;
+    const fall = (p.action === 'foul' || p.action === 'slide' || p.action === 'dive') ? 1 : 0;
+    const setPose = (name, x = 0, y = 0, z = 0) => {
+      const bone = entries[name];
+      if (!bone) return;
+      poseEuler.set(x, y, z, 'XYZ');
+      poseQuaternion.setFromEuler(poseEuler);
+      bone.quaternion.copy(rest.get(bone)).multiply(poseQuaternion);
+    };
+    setPose('leftThigh', swing + jump + fall * .40);
+    setPose('rightThigh', -swing + jump + fall * .40);
+    setPose('leftShin', Math.max(0, -Math.cos(phase)) * stride * .95);
+    setPose('rightShin', Math.max(0, Math.cos(phase)) * stride * .95);
+    // Many lightweight athlete assets are exported in a T-pose. Lower the shoulders
+    // to a natural stance, then swing the arms opposite to the legs while running.
+    const shoulderDrop = moving ? .72 : 1.02;
+    setPose('leftArm', -swing * .40, 0, shoulderDrop);
+    setPose('rightArm', swing * .40, 0, -shoulderDrop);
+    setPose('leftForearm', moving ? .12 + Math.max(0, swing) * .26 : .04);
+    setPose('rightForearm', moving ? .12 + Math.max(0, -swing) * .26 : .04);
+    if (fall) {
+      setPose('leftArm', -.18, 0, .35);
+      setPose('rightArm', .18, 0, -.35);
+    }
+    if (cheer) {
+      setPose('leftArm', -.12, 0, -1.24);
+      setPose('rightArm', .12, 0, 1.24);
+    }
+    if (entries.spine) {
+      const bone = entries.spine;
+      poseQuaternion.setFromAxisAngle(poseZAxis, moving ? Math.sin(phase) * .045 : Math.sin(now * .001 + instance.phase) * .012);
+      bone.quaternion.copy(rest.get(bone)).multiply(poseQuaternion);
+    }
+  }
+
   function updatePlayers(state, dt) {
     const present = new Set();
+    const now = performance.now();
     for (const p of state.players || []) {
       const key = `${p.team}-${p.number}-${p.name}`;
       present.add(key);
@@ -483,27 +641,43 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
       }
       const x = (p.x || 0) * sx;
       const z = (p.z || 0) * sz;
-      instance.root.position.x += (x - instance.root.position.x) * Math.min(1, dt * 18);
-      instance.root.position.z += (z - instance.root.position.z) * Math.min(1, dt * 18);
+      instance.root.position.x += (x - instance.root.position.x) * Math.min(1, dt * 13.5);
+      instance.root.position.z += (z - instance.root.position.z) * Math.min(1, dt * 13.5);
       instance.root.rotation.y = p.dir || 0;
       const widthScale = p.bodyWidth || 1;
       instance.root.scale.set(instance.baseScale * widthScale, instance.baseScale, instance.baseScale * widthScale);
-      const targetY = (p.action === 'jump') ? .28 : (p.action === 'foul' || p.action === 'slide') ? -.08 : 0;
-      const desiredY = instance.baseY + targetY;
-      instance.root.position.y += (desiredY - instance.root.position.y) * Math.min(1, dt * 14);
+
       const desired = getDesiredAnimation(instance, p);
-      setAnimation(instance, desired, .18);
-      if (instance.action) {
-        if (!instance.phaseApplied) { instance.mixer.setTime(instance.phase); instance.phaseApplied = true; }
-        const speed = p.action === 'jump' ? .92 : p.action === 'foul' || p.action === 'slide' ? .82 : .88 + (p.anim || 0) * .30;
-        instance.action.setEffectiveTimeScale(speed);
+      const wantsRun = (p.anim || 0) > .62;
+      const wantsWalk = (p.anim || 0) > .10;
+      const needsProcedural = (wantsRun && !instance.animations.run) || (wantsWalk && !instance.animations.walk) || (!wantsWalk && !instance.animations.idle) || (p.action === 'jump' && !instance.animations.jump) || ((p.action === 'foul' || p.action === 'slide' || p.action === 'dive') && !instance.animations.fall) || (p.celebrating && !instance.animations.cheer);
+      if (desired && !needsProcedural) setAnimation(instance, desired, .2);
+      else if (instance.action) {
+        instance.action.fadeOut(.14);
+        instance.action = null; instance.current = null;
       }
+      if (instance.action) {
+        instance.action.setEffectiveTimeScale(p.action === 'jump' ? .95 : .92 + (p.anim || 0) * .34);
+        if (!instance.phaseApplied) { instance.mixer.setTime(instance.phase); instance.phaseApplied = true; }
+      }
+      instance.mixer.update(dt);
+      if (needsProcedural || !desired) applyProceduralPose(instance, p, now);
+
+      const phase = now * (.004 + (p.anim || 0) * .010) + instance.uniform.phase;
+      const bob = (p.anim || 0) > .10 ? Math.abs(Math.sin(phase * 2)) * .028 : Math.sin(phase) * .007;
+      const targetY = (p.action === 'jump') ? .25 : (p.action === 'foul' || p.action === 'slide') ? -.08 : 0;
+      instance.root.position.y += ((instance.baseY + targetY + bob) - instance.root.position.y) * Math.min(1, dt * 14);
+      instance.uniform.group.position.y = bob * .28;
+      instance.uniform.group.rotation.z = (p.anim || 0) > .1 ? Math.sin(phase) * .018 : Math.sin(phase) * .004;
+      const sleeveDrop = p.celebrating ? -1.12 : (p.action === 'foul' || p.action === 'slide' || p.action === 'dive') ? .35 : (p.anim || 0) > .10 ? .72 : 1.02;
+      instance.uniform.leftSleeve.rotation.z = Math.PI / 2 + sleeveDrop + Math.sin(phase) * .10;
+      instance.uniform.rightSleeve.rotation.z = -Math.PI / 2 - sleeveDrop - Math.sin(phase) * .10;
+
       if (p.action === 'slide' || p.action === 'foul') {
         instance.root.rotation.z = THREE.MathUtils.damp(instance.root.rotation.z, p.action === 'slide' ? .65 : 1.15, 8, dt);
       } else {
         instance.root.rotation.z = THREE.MathUtils.damp(instance.root.rotation.z, 0, 8, dt);
       }
-      instance.mixer.update(dt);
       instance.data = p;
     }
     for (const [key, instance] of players) {

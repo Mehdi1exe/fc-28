@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "description": "Fixes field framing: TV and wide cameras are moved outside and above the sideline stands, solid retaining walls and oversized apron are reduced, and horizontal framing adapts to screen aspect ratio.",
+  "version": "1.2.0",
+  "description": "Expanded 4-3-3 and 4-2-3-1 formations, kit overlays for both teams, procedural player movement fallback, same-team spacing and full-pitch elevated cameras.",
   "pitch_meters": {
     "length": 105,
     "width": 68
@@ -9,23 +9,59 @@
     "width": 7.32,
     "height": 2.44
   },
-  "camera": {
-    "wide_eye_m": [
-      -74,
-      68,
-      0
-    ],
-    "tv_eye_m": [
-      -72,
-      65,
-      0
-    ],
-    "landscape_fov_reference_deg": 38,
-    "horizontal_framing": "Maintains a consistent field width across desktop and laptop aspect ratios"
-  },
   "player_count": {
     "home": 11,
     "away": 11
+  },
+  "formation_width_sim_units": {
+    "4-3-3": 46,
+    "4-2-3-1": 46
+  },
+  "same_team_minimum_gap_meters": 2.8,
+  "camera": {
+    "tv_eye_m": [
+      -116,
+      78,
+      0
+    ],
+    "wide_eye_m": [
+      -120,
+      82,
+      0
+    ],
+    "desktop_reference_vertical_fov_degrees": 21.1,
+    "reference_viewport_aspect": 2.92,
+    "ball_tracking_fraction": 0.1,
+    "framing": "Four regulation-pitch corners stay inside the desktop viewport; the pitch occupies most of the game frame."
+  },
+  "player_kit": {
+    "layers": [
+      "jersey",
+      "short sleeves",
+      "shorts",
+      "socks",
+      "boots",
+      "shirt number"
+    ],
+    "colors": "selected team kit palette"
+  },
+  "player_animation": {
+    "source_clips": [
+      "idle",
+      "walk",
+      "run",
+      "cheer",
+      "jump",
+      "fall"
+    ],
+    "procedural_fallback": [
+      "arm swing",
+      "leg stride",
+      "lowered T-pose shoulders",
+      "idle sway",
+      "jump/fall lean",
+      "goal celebration arms"
+    ]
   },
   "files": [
     {
@@ -35,8 +71,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 4290,
-      "sha256": "b2151fbfc0266677d169b2ef63e266c003aa390cbed35decfca498d018e1952b"
+      "bytes": 6399,
+      "sha256": "38dd487f3049d233e32b4d080f6cd97677c3f3b2642d5a5c386da41257237d78"
     },
     {
       "path": "THIRD_PARTY_ASSETS.md",
@@ -45,8 +81,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 72835,
-      "sha256": "02ecc6d5c84ddb8b289f866f7deb7f7aaefc16c1ee4160207d476434175e9287"
+      "bytes": 73985,
+      "sha256": "c4aba5ab042d62415c02b7423739d1b9d3878dbf96d8f8185a94f6aea4f9b3fb"
     },
     {
       "path": "icons/fc28.svg",
@@ -65,8 +101,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 11250,
-      "sha256": "c8c620d0542d41dd9ec391e8c1b9eec57de342d0e329447635308f52a87addb8"
+      "bytes": 11267,
+      "sha256": "f3964c1b08ce1c8a43ec1240a68265310b77f58f388e6171d5c142a44437d074"
     },
     {
       "path": "manifest.webmanifest",
@@ -80,8 +116,8 @@
     },
     {
       "path": "real-engine.js",
-      "bytes": 31753,
-      "sha256": "6927fbc01979ee369e32e1838cd1b7fe70b915847bf5929688b67e63e8309c28"
+      "bytes": 41183,
+      "sha256": "4d1bb4ed624c622b82e19a639c523ed71901c5f645b8ec8ff4bda90bfb50fd68"
     },
     {
       "path": "style.css",
@@ -91,7 +127,7 @@
     {
       "path": "sw.js",
       "bytes": 2298,
-      "sha256": "06db81cf9c3b30e348b953b8150e435eccdc2d07e9e5c9675ef82e265f7592f5"
+      "sha256": "da6a8e22a79ec354b95b9b7b85f725ba7769a8f4f3c74862d770eba836afa2af"
     },
     {
       "path": "textures/football-leather.jpg",
