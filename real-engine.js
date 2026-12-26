@@ -19,8 +19,8 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     { id: 'athlete-02', url: 'https://models.codelove.in/models/sports-male-02.glb' },
     { id: 'athlete-03', url: 'https://models.codelove.in/models/sports-male-03.glb' }
   ];
-  const FIELD_W = 1000;
-  const FIELD_L = 1000;
+  const FIELD_W = 68;
+  const FIELD_L = 105;
   const SRC_W = 52;
   const SRC_L = 84;
   const sx = FIELD_W / SRC_W;
@@ -102,7 +102,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
   function buildPitch() {
     const group = new THREE.Group();
     const grass = makeGrassTexture();
-    const pitchMat = new THREE.MeshStandardMaterial({ map: grass, color: 0xc7dfbf, roughness: .92, metalness: 0 });
+    const pitchMat = new THREE.MeshStandardMaterial({ map: grass, color: 0xffffff, roughness: .92, metalness: 0 });
     const pitch = new THREE.Mesh(new THREE.PlaneGeometry(FIELD_W, FIELD_L), pitchMat);
     pitch.rotation.x = -Math.PI / 2; pitch.position.y = 0; pitch.receiveShadow = true; group.add(pitch);
 
@@ -311,8 +311,8 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const fill = new THREE.DirectionalLight(0x83baff, 1.0);
     fill.position.set(FIELD_W * .48, FIELD_W * .42, FIELD_L * .30); scene.add(fill);
     for (const x of [-1, 1].map(s => s * (FIELD_W / 2 + 38))) for (const z of [-1, 1].map(s => s * (FIELD_L / 2 + 38))) {
-      const spot = new THREE.SpotLight(0xd8efff, 5200, 1850, Math.PI / 4.0, .72, 1.25);
-      spot.position.set(x, 190, z);
+      const spot = new THREE.SpotLight(0xd8efff, 2200, 175, Math.PI / 4.0, .72, 1.25);
+      spot.position.set(x, 34, z);
       spot.target.position.set(x * .52, 0, z * .52);
       spot.castShadow = false; scene.add(spot, spot.target);
       const deck = new THREE.Mesh(new THREE.BoxGeometry(12, 2.25, 4), new THREE.MeshStandardMaterial({ color: 0xd4e7f2, emissive: 0xa2d7ff, emissiveIntensity: 2.4, roughness: .35 }));

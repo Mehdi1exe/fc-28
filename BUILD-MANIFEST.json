@@ -1,74 +1,42 @@
 {
-  "version": "1.3.1",
-  "description": "1000 x 1000 m Arcade Mega Field, exakt dreifach vergrößerter Ball, menschlich große Spieler, korrekte Mega-Feld-Tore und Strafen, overhead mega-field camera and PWA.",
+  "version": "1.4.0",
+  "description": "105 x 68 m football pitch with TV broadcast sideline view. Team selection, team data, lineups, formations, kits, AI and controls retained.",
   "pitch_meters": {
-    "length": 1000,
-    "width": 1000,
-    "type": "arcade mega-field"
+    "length": 105,
+    "width": 68,
+    "type": "regulation football pitch"
   },
-  "goal_meters": {
-    "width": 7.32,
-    "height": 2.44,
-    "location": "at each 1000m pitch end"
+  "teams": {
+    "home_players": 11,
+    "away_players": 11,
+    "team_selection": "unchanged",
+    "formations": "unchanged",
+    "player_data": "unchanged"
   },
-  "player_count": {
-    "home": 11,
-    "away": 11
-  },
-  "formation_width_sim_units": {
-    "4-3-3": 46,
-    "4-2-3-1": 46
-  },
-  "same_team_minimum_gap_meters": 2.8,
   "camera": {
-    "wide_eye_m": [
+    "default": "broadcast",
+    "broadcast_eye_m": [
+      -82,
+      37,
+      -4
+    ],
+    "broadcast_target_m": [
       0,
-      1050,
+      0.8,
       0
     ],
-    "wide_target_m": [
-      0,
-      0,
-      0
+    "broadcast_fov_degrees": 48,
+    "additional_modes": [
+      "player",
+      "wide"
     ],
-    "wide_up": [
-      0,
-      0,
-      -1
-    ],
-    "far_clip_m": 3500,
-    "desktop_fov_degrees": 53.6,
-    "framing": "Top-down 16:9 and ultrawide camera fits the complete 1000m square pitch vertically."
+    "description": "Elevated sideline TV camera around halfway line; gently tracks the match along the pitch."
   },
-  "player_kit": {
-    "layers": [
-      "jersey",
-      "short sleeves",
-      "shorts",
-      "socks",
-      "boots",
-      "shirt number"
-    ],
-    "colors": "selected team kit palette"
+  "ball": {
+    "physics_radius_m": 0.36,
+    "scale": "retained from previous release"
   },
-  "player_animation": {
-    "source_clips": [
-      "idle",
-      "walk",
-      "run",
-      "cheer",
-      "jump",
-      "fall"
-    ],
-    "procedural_fallback": [
-      "arm swing",
-      "leg stride",
-      "lowered T-pose shoulders",
-      "idle sway",
-      "jump/fall lean",
-      "goal celebration arms"
-    ]
-  },
+  "pwa_cache": "fc28-ultimate-v1.4.0",
   "files": [
     {
       "path": ".nojekyll",
@@ -77,8 +45,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 1429,
-      "sha256": "76deba2715e96e4ee773ccc5ab24e292ef6f3c1e1391a8cb1c2dba7cfbecc1ce"
+      "bytes": 1741,
+      "sha256": "24e10cffbd728286609ac4288591ef479c80eb88a41cacf863978d7d8aeb391c"
     },
     {
       "path": "THIRD_PARTY_ASSETS.md",
@@ -87,8 +55,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 76673,
-      "sha256": "a1381a78e67dfc572bb0e5ba4325519389c5deef3b3a57371a7724c83bfae626"
+      "bytes": 76428,
+      "sha256": "c1e8e4a7942130df4e8e2c8bdbc78768baee87933090bedd5c25a52268992991"
     },
     {
       "path": "icons/fc28.svg",
@@ -107,13 +75,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 11288,
-      "sha256": "2f31238611e63c34d268c1472fe6d1629411e1b6eb1ab4dc9117350ae0dc3dad"
+      "bytes": 11278,
+      "sha256": "b76a06e5ca8ace5760faff558c1026ac4c9bcc94257df1baafdff0b3854ebf24"
     },
     {
       "path": "manifest.webmanifest",
-      "bytes": 829,
-      "sha256": "77f4c441a41c79132a8bfce85dfb6e2448598c4f65c8b97cd369a65249357b40"
+      "bytes": 787,
+      "sha256": "13f461ea9f4ffc32cffa1bbf29068bd707d7d63f78063536f42f0d21447bb91a"
     },
     {
       "path": "pwa.js",
@@ -122,8 +90,8 @@
     },
     {
       "path": "real-engine.js",
-      "bytes": 41650,
-      "sha256": "b7b996d8ba5b4fbfa7be9d55361c87e52e1a1182383e819b67779d9e55bc275e"
+      "bytes": 41645,
+      "sha256": "c0646b46e60a99a4c0a1decd346caa0bbdc7aaca8eaa1a724ccd7cb58d452f09"
     },
     {
       "path": "style.css",
@@ -133,7 +101,7 @@
     {
       "path": "sw.js",
       "bytes": 2298,
-      "sha256": "d8a1180a0be2291fd325f201b9d069598ee3be6cfd9e5ee96a098c3336a8b9e9"
+      "sha256": "27340699793fd04ccee257f17a9a9dfc595f158d762c853b1a24d687376767df"
     },
     {
       "path": "textures/football-leather.jpg",
@@ -160,28 +128,5 @@
       "bytes": 50113,
       "sha256": "d87cdb5b2f368346712a0bd92b22140cde3bd59e2eed15ef3ddeff5e46d74ba1"
     }
-  ],
-  "name": "FC 28 ULTIMATE Mega Field",
-  "worldPitch": {
-    "widthMeters": 1000,
-    "lengthMeters": 1000,
-    "mode": "arcade-mega-field"
-  },
-  "ballRadiusMeters": {
-    "fallback": 0.36,
-    "threeJs": 0.345,
-    "multiplier": 3
-  },
-  "release": "1.3.1",
-  "pitch": {
-    "widthMeters": 1000,
-    "lengthMeters": 1000,
-    "type": "arcade mega-field"
-  },
-  "ball": {
-    "radiusMeters": 0.36,
-    "threeJsRadiusMeters": 0.345,
-    "scaleComparedToPrevious": 3
-  },
-  "pwaCache": "fc28-ultimate-v1.3.1"
+  ]
 }

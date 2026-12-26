@@ -92,8 +92,9 @@ const materialTextures=[
  loadMaterialTexture(4,"./textures/football-leather.jpg",[232,234,225])
 ];
 gl.uniform1i(loc.grassTex,0);gl.uniform1i(loc.fabricTex,1);gl.uniform1i(loc.skinTex,2);gl.uniform1i(loc.stadiumTex,3);gl.uniform1i(loc.ballTex,4);
-// Arcade mega-pitch: 1,000 x 1,000 metres. Player models stay human-sized.
-const MEGA_FIELD_W=1000,MEGA_FIELD_L=1000;
+// Regulation-size pitch for the broadcast camera. Team selections, line-ups,
+// player ratings, kits, formations and AI remain unchanged from the previous build.
+const MEGA_FIELD_W=68,MEGA_FIELD_L=105;
 const WORLD_X=MEGA_FIELD_W/52,WORLD_Z=MEGA_FIELD_L/84,PLAYER_HEIGHT_SCALE=.82,BALL_RADIUS=.36,BALL_CONTROL_OFFSET=1.05;
 
 function mesh(positions,normals,indices){const p=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(positions),gl.STATIC_DRAW);const n=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(normals),gl.STATIC_DRAW);const ix=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ix);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);return {p,n,ix,count:indices.length,positions,normals,indices};}
@@ -736,38 +737,34 @@ function update(dt){
  if(Math.abs(ballWorldZ)>MEGA_FIELD_L/2){const defending=ballWorldZ>0?1:0,attacking=1-defending,award=lastTouchTeam===defending?attacking:defending;const restart=award===attacking?"corner":"goalkick";const sx=Math.sign(ballWorldX||1);const restartZ=Math.sign(ballWorldZ)*(restart==="corner"?MEGA_FIELD_L/2-.5:MEGA_FIELD_L/2-5.5);startSetPiece(restart,restart==="corner"?sx*(MEGA_FIELD_W/2-.5)/WORLD_X:0,restartZ/WORLD_Z,award,"OUT");return;}
 }
 
-let cameraMode="wide",cameraState={eye:[0,1050,0],target:[0,.9,0]},lastCameraTime=0;
-const cameraNames={broadcast:"TV-KAMERA",player:"PRO-KAMERA",wide:"MEGA-FELD"};
+let cameraMode="broadcast",cameraState={eye:[-82,37,-4],target:[0,.8,0]},lastCameraTime=0;
+const cameraNames={broadcast:"TV-KAMERA",player:"PRO-KAMERA",wide:"WEITWINKEL"};
 function cycleCamera(){cameraMode=cameraMode==="broadcast"?"player":cameraMode==="player"?"wide":"broadcast";const b=document.getElementById("camera-cycle");if(b){b.innerHTML=`◉ <span>${cameraNames[cameraMode]}</span>`;b.setAttribute("aria-label",`Kamera: ${cameraNames[cameraMode]}`);b.title=`Kamera wechseln · ${cameraNames[cameraMode]}`;}showToast("KAMERA · "+cameraNames[cameraMode]);}
 let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(render);return;}lastRender=t;const sceneTime=t*.001;let w=canvas.clientWidth,h=canvas.clientHeight;const pixelRatio=Math.min(window.devicePixelRatio||1,(window.innerWidth||1200)<700?1.55:2.0);if(canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio)){canvas.width=Math.floor(w*pixelRatio);canvas.height=Math.floor(h*pixelRatio);}gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const portrait=canvas.width<canvas.height;
  const aspect=canvas.width/canvas.height,ballWorldX=ball.x*WORLD_X,ballWorldZ=ball.z*WORLD_Z;
- // Preserve a field-filling horizontal view on ultrawide desktops, laptops and tablets.
- // The vertical FOV expands on narrower landscape screens so both touchlines and goals stay visible.
- const landscapeFov=2*Math.atan((MEGA_FIELD_L*1.06)/(2*1050)); // Fits the complete square mega-pitch vertically, including ultrawide displays.
- const centreZ=ballWorldZ*.10; // Gentle tracking keeps all four touchline corners inside the tighter TV framing.
+ // Broadcast camera: elevated halfway-line sideline angle, matching a live football TV feed.
+ // It follows the play gently without changing players, team shape, or their positions.
+ const centreZ=clamp(ballWorldZ*.22,-12,12);
  let eye,target,fov;
  if(cameraMode==="player"&&user){
   const fx=Math.sin(user.dir),fz=Math.cos(user.dir),px=user.x*WORLD_X,pz=user.z*WORLD_Z;
   eye=[px-fx*7.0+Math.cos(user.dir)*1.5,4.7,pz-fz*7.0-Math.sin(user.dir)*1.5];
-  target=[px+fx*5.3,1.25,pz+fz*5.3];fov=portrait?Math.PI/2.40:Math.PI/3.05;
+  target=[px+fx*5.3,1.25,pz+fz*5.3];fov=portrait?Math.PI/2.35:Math.PI/3.05;
  }
  else if(cameraMode==="wide"){
-  // Mega-field camera: near-overhead framing so a 1,000 x 1,000 m pitch fills the play area.
-  if(portrait){eye=[0,1450,0];target=[ballWorldX*.015,0,centreZ*.015];fov=Math.PI/2.18;}
-  else{eye=[0,1050,0];target=[ballWorldX*.015,0,centreZ*.015];fov=landscapeFov;}
+  // Optional high overview. This is an ordinary regulation pitch, not a 1 km square.
+  if(portrait){eye=[0,132,0];target=[ballWorldX*.06,0,centreZ*.06];fov=Math.PI/2.22;}
+  else{eye=[0,122,0];target=[ballWorldX*.06,0,centreZ*.06];fov=Math.PI/3.0;}
  }
  else if(portrait){
-  // Portrait view looks over the end-stand roof, keeping the complete goal-to-goal axis visible.
-  eye=[0,1420,0];
-  target=[ballWorldX*.015,0,centreZ*.015];fov=Math.PI/2.18;
+  // Portrait devices keep the touchline perspective and tighten the follow region.
+  eye=[-104,48,centreZ-4];target=[0,.8,centreZ];fov=Math.PI/2.25;
  }
- else {
-  // Elevated broadcast camera outside the stadium, zoomed optically so the entire pitch
-  // fills the wide desktop play area without cropping the four corners.
-  const cameraZ=centreZ;
-  eye=[-1350,900,cameraZ];
-  target=[ballWorldX*.015,.9,centreZ];
-  fov=aspect<1.45?Math.PI/2.35:landscapeFov;
+ else{
+  // Camera sits outside the long touchline, slightly above halfway, like the reference image.
+  eye=[-82,37,centreZ-4];
+  target=[0,.8,centreZ];
+  fov=Math.PI/3.75; // 48 degrees: the complete 105 x 68 m pitch fits at 16:9.
  }
  const cameraDt=lastCameraTime?Math.min(.12,(t-lastCameraTime)/1000):.033;lastCameraTime=t;const smooth=1-Math.exp(-cameraDt*(cameraMode==="player"?6.2:3.4));
  for(let i=0;i<3;i++){cameraState.eye[i]+=(eye[i]-cameraState.eye[i])*smooth;cameraState.target[i]+=(target[i]-cameraState.target[i])*smooth;}

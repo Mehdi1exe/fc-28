@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "FC 28 ULTIMATE – 1000m Mega Field",
+  "name": "FC 28 ULTIMATE – TV Broadcast View",
   "short_name": "FC 28",
-  "description": "Eigenständiger Arcade-Fußball-Prototyp mit 1000 x 1000 m Mega-Spielfeld, dreifach vergrößertem Ball, rigged 3D-Spielern, dynamischen Kameras und installierbarer Offline-Web-App.",
+  "description": "Fußball-Prototyp mit 105 x 68 m Spielfeld, unveränderten Teams und Formationen, TV-Broadcast-Kamera und installierbarer Offline-Web-App.",
   "lang": "de-DE",
   "start_url": "./",
   "scope": "./",
