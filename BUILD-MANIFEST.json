@@ -1,6 +1,14 @@
 {
-  "version": "1.6.0",
-  "files": [
+  "project": "FC 28 ULTIMATE",
+  "version": "1.8.0",
+  "field_meters": {
+    "width": 105,
+    "length": 160
+  },
+  "clubs": 28,
+  "player_model_scale": 0.5,
+  "ball_scale": "unchanged",
+  "assets": [
     {
       "path": ".nojekyll",
       "bytes": 0,
@@ -8,8 +16,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 880,
-      "sha256": "78056636a669858e5e7df575d873f3e2db7e6e2ced9b91fb58609514da78f8d6"
+      "bytes": 1837,
+      "sha256": "0c13e50ff726bcb4ce93e68fee525db86bd33641cc20dc5f476a6578906ebf7f"
+    },
+    {
+      "path": "ROSTER-AND-STATS.md",
+      "bytes": 899,
+      "sha256": "1aac53444f31a21f7eab2b0d785ae8fcf4663dd8ee9567ec2d8352b14f121c97"
     },
     {
       "path": "THIRD_PARTY_ASSETS.md",
@@ -18,8 +31,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 76583,
-      "sha256": "fc88a5bce695c83fbd6f68ecf22504ff326aa7b3c0adb6f8f4464211c4419b07"
+      "bytes": 91227,
+      "sha256": "084a16583f9db96891260051d6d4c797c4f8caa0e9d369ad93fc08791be972f4"
     },
     {
       "path": "icons/fc28.svg",
@@ -38,8 +51,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 11282,
-      "sha256": "90ca490e03f8eafe61584891b491fb24c036368e2b9e189c1fb0ec76b24115bb"
+      "bytes": 11754,
+      "sha256": "d5effdc92d12a28673a9674a9c5485ec450c81eb4fe864e3baec7f424788e00f"
     },
     {
       "path": "manifest.webmanifest",
@@ -53,18 +66,18 @@
     },
     {
       "path": "real-engine.js",
-      "bytes": 41944,
-      "sha256": "303936665b33d749f82bfec38853afad5247b5c3e7bc387ec517cde0ca5f1d94"
+      "bytes": 44967,
+      "sha256": "937292a7d461b12fdc2354cf5a02e72652387419cab80ff772b823a7d5a5659b"
     },
     {
       "path": "style.css",
-      "bytes": 29266,
-      "sha256": "e7fb762829a7c5ab55225e443327ff299533be39a80f439f8c30c208c5080192"
+      "bytes": 31282,
+      "sha256": "191f59acb75820e3d896cf30b82f6fa0ce6ce8aa96426e20e76ab4cf1b82364f"
     },
     {
       "path": "sw.js",
-      "bytes": 2298,
-      "sha256": "39d21b1515a41be84a87088d00fa3bc72f5e09593bd8cb0f37409eea1ef3c082"
+      "bytes": 3207,
+      "sha256": "81e60df0793bd9fd0f7061bc702d83464089160283e9a987f4ce8629019bcc98"
     },
     {
       "path": "textures/football-leather.jpg",
@@ -75,6 +88,146 @@
       "path": "textures/kit-knit.jpg",
       "bytes": 94708,
       "sha256": "97b62f8a6c282858554b61b4051ba1ad609600a541e9b6f29a859f2ab77da0f9"
+    },
+    {
+      "path": "textures/kits/ajax.jpg",
+      "bytes": 68328,
+      "sha256": "b0c1eba4d40c18b98dcb7530daefdc40cf3153f4353429e22d50b588208e6314"
+    },
+    {
+      "path": "textures/kits/arsenal.jpg",
+      "bytes": 66587,
+      "sha256": "9b846787f7a70448b2379a76fba23679b683c7aa6fc34f28ee9603ea5f4646a3"
+    },
+    {
+      "path": "textures/kits/atleti.jpg",
+      "bytes": 109238,
+      "sha256": "d10441db00e6642a557f83af158410a0494685c2bf535268bc11c98f9da2c969"
+    },
+    {
+      "path": "textures/kits/barca.jpg",
+      "bytes": 67640,
+      "sha256": "033c0d070817c971e547726311be20b56b7384667cdd35c7e753800c05325f61"
+    },
+    {
+      "path": "textures/kits/bayern.jpg",
+      "bytes": 64141,
+      "sha256": "80e6506edb66c358269e15a724bbbc5de20f820eddb8307bd9bb5a59aeb7fe65"
+    },
+    {
+      "path": "textures/kits/benfica.jpg",
+      "bytes": 62530,
+      "sha256": "e2fc724c92a705af49962be78b669c924a47f2c7663d485d1db9a9008c9f0567"
+    },
+    {
+      "path": "textures/kits/chelsea.jpg",
+      "bytes": 79316,
+      "sha256": "15a9242be1edf3af91e35f67cca4448092e8735e995d4f72633b6769854120b7"
+    },
+    {
+      "path": "textures/kits/city.jpg",
+      "bytes": 63127,
+      "sha256": "c1c2ea509731d3ae3157961589e4de03e547cf16be74622e65f0e0fa2e34cb45"
+    },
+    {
+      "path": "textures/kits/dortmund.jpg",
+      "bytes": 63333,
+      "sha256": "14eb2a89b7adfa7b985697e9e55e67c4967f2be8a67661e07e8770d186007fa9"
+    },
+    {
+      "path": "textures/kits/feyenoord.jpg",
+      "bytes": 64536,
+      "sha256": "2ec45e8f024de296bbd874e66b90c73bcecc7ca89b8c6019f2f62b9633f84602"
+    },
+    {
+      "path": "textures/kits/inter.jpg",
+      "bytes": 67779,
+      "sha256": "cc9313b8236dbf57eb359a67f12f5e93532e01cec2118907306e8cca6d4ce8c0"
+    },
+    {
+      "path": "textures/kits/juventus.jpg",
+      "bytes": 125045,
+      "sha256": "1655b214670af9bf0f3f833103a0eafd1ab0dcebc863c26e7956a98bf3030515"
+    },
+    {
+      "path": "textures/kits/leipzig.jpg",
+      "bytes": 64627,
+      "sha256": "c7946510bf87abdd40c2ae3ba52c5510c5e9d1a3638e5a11f3a488a61ac86beb"
+    },
+    {
+      "path": "textures/kits/leverkusen.jpg",
+      "bytes": 66759,
+      "sha256": "b9acb965459bfd7e23cedf211a0ec7db18ca9d8e3a57e8ccdce0984dd0f97d07"
+    },
+    {
+      "path": "textures/kits/liverpool.jpg",
+      "bytes": 62365,
+      "sha256": "1f6d04dec18161653b30bf6c27a9f311c974b1f411924465d4e851c364beb9d5"
+    },
+    {
+      "path": "textures/kits/madrid.jpg",
+      "bytes": 106229,
+      "sha256": "5a7bfcb4c032b6c04fb6672824fd8b165e64bed721310f739a6dc1d70efd9273"
+    },
+    {
+      "path": "textures/kits/manutd.jpg",
+      "bytes": 62653,
+      "sha256": "07862c643a5295a1584a15365bdd6dc31cab230e41d4a0149dbc397ad9029559"
+    },
+    {
+      "path": "textures/kits/marseille.jpg",
+      "bytes": 152158,
+      "sha256": "538d431f950a116e554eec76b1281929a8001ac6aecfd876366474359aace6a9"
+    },
+    {
+      "path": "textures/kits/milan.jpg",
+      "bytes": 64051,
+      "sha256": "4dc37d78d0eb1a56c2fa1298ba2770f3b2f8e122102a17581cc8c8af1a9317a3"
+    },
+    {
+      "path": "textures/kits/monaco.jpg",
+      "bytes": 110904,
+      "sha256": "999e2913217e1d405ca52f19333551879f5b717c19300a359f997c3e48d41a9f"
+    },
+    {
+      "path": "textures/kits/napoli.jpg",
+      "bytes": 111295,
+      "sha256": "4f2ccee245873f7dc6f2da71d57a2de4a24a4bb0a04b6ae2d0a69b8dc881fd3b"
+    },
+    {
+      "path": "textures/kits/newcastle.jpg",
+      "bytes": 63694,
+      "sha256": "0520bf2e5ea78273902d9042a78ea280a6c9ed6c64304f0e14b905d2c7d468f8"
+    },
+    {
+      "path": "textures/kits/porto.jpg",
+      "bytes": 67437,
+      "sha256": "1bb5693db65ba228282b1f58a9e203309d8c3ea9766cef88ad81383b8269b154"
+    },
+    {
+      "path": "textures/kits/psg.jpg",
+      "bytes": 61547,
+      "sha256": "7fd9754a635b788a38ed19b8405acf91be0b8b800a6e0621ebe83c696a799dde"
+    },
+    {
+      "path": "textures/kits/roma.jpg",
+      "bytes": 76456,
+      "sha256": "fa9e41692070b070668d79b578ac30b7d5797467dfedf8c85a92c01bb67b68b8"
+    },
+    {
+      "path": "textures/kits/sevilla.jpg",
+      "bytes": 151945,
+      "sha256": "c43c7227fbc626ef4615567b70c8c8c82a97371490f371ae6743730153c8b672"
+    },
+    {
+      "path": "textures/kits/sporting.jpg",
+      "bytes": 65736,
+      "sha256": "948e3e51d5c1e9b237ace5f4e37d46743ad5fdda5026be4547865160aa712a07"
+    },
+    {
+      "path": "textures/kits/spurs.jpg",
+      "bytes": 63455,
+      "sha256": "bd58a9e54c05f3748e55cd2732e214b271a33f184a2c14d65c6bc6015beb6f14"
     },
     {
       "path": "textures/skin-microdetail.jpg",

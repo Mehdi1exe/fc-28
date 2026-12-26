@@ -1,4 +1,4 @@
-const CACHE_NAME = "fc28-ultimate-v1.6.0";
+const CACHE_NAME = "fc28-ultimate-v1.8.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -14,7 +14,35 @@ const APP_SHELL = [
   "./textures/kit-knit.jpg",
   "./textures/skin-microdetail.jpg",
   "./textures/stadium-seats.jpg",
-  "./textures/football-leather.jpg"
+  "./textures/football-leather.jpg",
+  "./textures/kits/madrid.jpg",
+  "./textures/kits/bayern.jpg",
+  "./textures/kits/barca.jpg",
+  "./textures/kits/city.jpg",
+  "./textures/kits/liverpool.jpg",
+  "./textures/kits/arsenal.jpg",
+  "./textures/kits/psg.jpg",
+  "./textures/kits/dortmund.jpg",
+  "./textures/kits/inter.jpg",
+  "./textures/kits/milan.jpg",
+  "./textures/kits/juventus.jpg",
+  "./textures/kits/atleti.jpg",
+  "./textures/kits/chelsea.jpg",
+  "./textures/kits/manutd.jpg",
+  "./textures/kits/spurs.jpg",
+  "./textures/kits/newcastle.jpg",
+  "./textures/kits/leverkusen.jpg",
+  "./textures/kits/leipzig.jpg",
+  "./textures/kits/sevilla.jpg",
+  "./textures/kits/napoli.jpg",
+  "./textures/kits/roma.jpg",
+  "./textures/kits/benfica.jpg",
+  "./textures/kits/porto.jpg",
+  "./textures/kits/sporting.jpg",
+  "./textures/kits/ajax.jpg",
+  "./textures/kits/feyenoord.jpg",
+  "./textures/kits/marseille.jpg",
+  "./textures/kits/monaco.jpg"
 ];
 
 self.addEventListener("install", event => {

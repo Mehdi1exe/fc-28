@@ -19,8 +19,9 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     { id: 'athlete-02', url: 'https://models.codelove.in/models/sports-male-02.glb' },
     { id: 'athlete-03', url: 'https://models.codelove.in/models/sports-male-03.glb' }
   ];
-  const FIELD_W = 68;
-  const FIELD_L = 105;
+  // Match dimensions mirror app.js. The camera transform remains controlled by app.js and is unchanged.
+  const FIELD_W = 105;
+  const FIELD_L = 160;
   const SRC_W = 52;
   const SRC_L = 84;
   const sx = FIELD_W / SRC_W;
@@ -28,6 +29,18 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
 
   let renderer, scene, camera, fieldGroup, ballMesh, playerTemplates = [];
   let players = new Map();
+  const kitTextureLoader = new THREE.TextureLoader();
+  const kitTextureCache = new Map();
+  function loadKitTexture(path) {
+    if (!path) return null;
+    if (kitTextureCache.has(path)) return kitTextureCache.get(path);
+    const texture = kitTextureLoader.load(new URL(path, import.meta.url).href);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = 8;
+    kitTextureCache.set(path, texture);
+    return texture;
+  }
   let lastFrameTime = performance.now();
   let active = false;
   let resized = false;
@@ -386,7 +399,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const cacheKey = new Request(new URL(`./__fc28_${source.id}.glb`, location.href).href);
     if ('caches' in window) {
       try {
-        const cache = await caches.open('fc28-realism-assets-v1.2.0');
+        const cache = await caches.open('fc28-realism-assets-v1.7.0');
         const cached = await cache.match(cacheKey);
         if (cached) return await cached.arrayBuffer();
       } catch (err) { console.warn('FC 28 model-cache read:', err); }
@@ -396,7 +409,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const copy = response.clone();
     if ('caches' in window) {
       try {
-        const cache = await caches.open('fc28-realism-assets-v1.2.0');
+        const cache = await caches.open('fc28-realism-assets-v1.7.0');
         await cache.put(cacheKey, copy);
       } catch (err) { console.warn('FC 28 model-cache write:', err); }
     }
@@ -459,14 +472,15 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const numberColor = rgbColor(kit.number, 0xf7fbff);
     const lum = numberColor.r * .2126 + numberColor.g * .7152 + numberColor.b * .0722;
     const ink = (shirtColor.r * .2126 + shirtColor.g * .7152 + shirtColor.b * .0722) > .53 ? '#102032' : '#f7fbff';
-    const fabric = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: .8, metalness: .015 });
+    const fabric = new THREE.MeshStandardMaterial({ color: 0xffffff, map: loadKitTexture(kit.texture || playerData.kitTexture), roughness: .82, metalness: .01 });
+    if (!fabric.map) fabric.color.copy(shirtColor);
     const trim = new THREE.MeshStandardMaterial({ color: trimColor, roughness: .72 });
     const shortsMat = new THREE.MeshStandardMaterial({ color: shortsColor, roughness: .86 });
     const socksMat = new THREE.MeshStandardMaterial({ color: socksColor, roughness: .84 });
     const shoeMat = new THREE.MeshStandardMaterial({ color: 0x101b23, roughness: .56, metalness: .04 });
     const group = new THREE.Group();
     group.name = 'FC28-team-kit';
-    group.scale.setScalar(1 / Math.max(.0001, modelScale));
+    group.scale.setScalar(.5 / Math.max(.0001, modelScale));
 
     const addCloth = (geometry, material, position, rotation = [0, 0, 0]) => {
       const mesh = new THREE.Mesh(geometry, material);
@@ -476,17 +490,17 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     };
 
     // Jersey: shaped torso, two short sleeves, collar and shoulder piping.
-    const jersey = addCloth(new THREE.CapsuleGeometry(.218, .40, 5, 14), fabric, [0, 1.29, 0]);
-    const sleeveGeo = new THREE.CapsuleGeometry(.092, .17, 4, 10);
-    const leftSleeve = addCloth(sleeveGeo, fabric, [-.315, 1.48, 0], [0, 0, Math.PI / 2]);
-    const rightSleeve = addCloth(sleeveGeo, fabric, [.315, 1.48, 0], [0, 0, -Math.PI / 2]);
+    const jersey = addCloth(new THREE.CapsuleGeometry(.252, .43, 5, 16), fabric, [0, 1.29, 0]);
+    const sleeveGeo = new THREE.CapsuleGeometry(.112, .18, 4, 12);
+    const leftSleeve = addCloth(sleeveGeo, fabric, [-.345, 1.48, 0], [0, 0, Math.PI / 2]);
+    const rightSleeve = addCloth(sleeveGeo, fabric, [.345, 1.48, 0], [0, 0, -Math.PI / 2]);
     const collar = addCloth(new THREE.TorusGeometry(.105, .018, 6, 18), trim, [0, 1.68, 0]);
     collar.rotation.x = Math.PI / 2;
     addCloth(new THREE.BoxGeometry(.035, .43, .012), trim, [-.105, 1.30, .208]);
     addCloth(new THREE.BoxGeometry(.035, .43, .012), trim, [.105, 1.30, .208]);
 
     // Shorts, long socks and boots make both teams visibly dressed from head to toe.
-    addCloth(new THREE.CylinderGeometry(.235, .215, .34, 16, 1), shortsMat, [0, .735, 0]);
+    addCloth(new THREE.CylinderGeometry(.255, .225, .35, 18, 1), shortsMat, [0, .735, 0]);
     for (const side of [-1, 1]) {
       addCloth(new THREE.CylinderGeometry(.072, .082, .42, 12, 1), socksMat, [side * .125, .355, 0]);
       addCloth(new THREE.BoxGeometry(.17, .105, .29), shoeMat, [side * .125, .105, .055]);
@@ -501,7 +515,38 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     addCloth(new THREE.PlaneGeometry(.205, .245), numberMat, [0, 1.31, -.221], [0, Math.PI, 0]);
 
     root.add(group);
-    return { group, jersey, leftSleeve, rightSleeve, phase: 0 };
+    return { group, jersey, leftSleeve, rightSleeve, fabric, trim, shortsMat, socksMat, numberMat, shoeMat, phase: 0 };
+  }
+
+  function refreshPlayerKit(instance, playerData) {
+    const kit = playerData.teamKit || { kit: playerData.teamColor };
+    const signature = JSON.stringify([kit.kit, kit.trim, kit.shorts, kit.socks, kit.number, kit.texture, playerData.kitTexture, playerData.number]);
+    if (instance.kitSignature === signature) return;
+    const palette = instance.uniform;
+    const shirtTexture = loadKitTexture(kit.texture || playerData.kitTexture);
+    palette.fabric.map = shirtTexture;
+    palette.fabric.color.copy(shirtTexture ? new THREE.Color(0xffffff) : rgbColor(kit.kit || playerData.teamColor));
+    palette.fabric.needsUpdate = true;
+    palette.trim.color.copy(rgbColor(kit.trim, 0xf2f5f8));
+    palette.shortsMat.color.copy(rgbColor(kit.shorts, 0x172b3b));
+    palette.socksMat.color.copy(rgbColor(kit.socks || kit.kit || playerData.teamColor));
+    const shirt = rgbColor(kit.kit || playerData.teamColor);
+    const ink = (shirt.r * .2126 + shirt.g * .7152 + shirt.b * .0722) > .53 ? '#102032' : '#f7fbff';
+    palette.numberMat.map = makeNumberTexture(playerData.number || 10, ink);
+    palette.numberMat.needsUpdate = true;
+    instance.root.traverse(obj => {
+      if (!obj.isMesh || obj.parent === palette.group) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const material of mats) {
+        if (!material || !material.color) continue;
+        const label = `${material.name || ''} ${obj.name || ''}`.toLowerCase();
+        if (!/(skin|face|head|hair|eye|teeth|mouth|hand|body|boot|shoe|sock|stud|ball)/.test(label)) {
+          material.color.copy(shirt);
+          material.needsUpdate = true;
+        }
+      }
+    });
+    instance.kitSignature = signature;
   }
 
   function findPlayerBones(root) {
@@ -530,7 +575,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     root.name = `FC28-player-${key}`;
     const box = new THREE.Box3().setFromObject(root);
     const size = new THREE.Vector3(); box.getSize(size);
-    const desiredHeight = 1.90 * (playerData.heightScale || 1);
+    const desiredHeight = .95 * (playerData.heightScale || 1);
     const modelScale = desiredHeight / Math.max(.01, size.y);
     root.scale.setScalar(modelScale);
     root.position.y = -box.min.y * modelScale;
@@ -550,7 +595,8 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const phaseSeed = key.split('').reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 7);
     const phase = (phaseSeed % 1000) / 1000 * Math.PI * 2;
     uniform.phase = phase;
-    const instance = { root, mixer, animations, bones, uniform, current: null, action: null, key, baseScale: modelScale, baseY: -box.min.y * modelScale, modelVariant: playerData.modelVariant || 0, phase, data: playerData };
+    const instance = { root, mixer, animations, bones, uniform, current: null, action: null, key, baseScale: modelScale, baseY: -box.min.y * modelScale, modelVariant: playerData.modelVariant || 0, phase, data: playerData, kitSignature: null };
+    refreshPlayerKit(instance, playerData);
     root.userData.fc28 = instance;
     return instance;
   }
@@ -579,7 +625,8 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
     const moving = (p.anim || 0) > .10;
     const sprinting = (p.anim || 0) > .62;
     const stride = sprinting ? .76 : moving ? .42 : .035;
-    const phase = now * (sprinting ? .013 : moving ? .009 : .0018) + instance.phase;
+    const statRate = THREE.MathUtils.clamp(p.animationRate || (.66 + (p.pace || 75) * .0039 + (p.overall || 75) * .001 + (p.dribbling || 75) * .00055 + (p.physical || 75) * .00035), .68, 1.48);
+    const phase = now * (sprinting ? .013 : moving ? .009 : .0018) * statRate + instance.phase;
     const swing = Math.sin(phase) * stride;
     const jump = p.action === 'jump' ? .34 : 0;
     const cheer = p.celebrating ? 1 : 0;
@@ -631,6 +678,7 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
         instance = createPlayerInstance(playerTemplates[modelIndex], { ...p, modelVariant: modelIndex }, key);
         players.set(key, instance); scene.add(instance.root);
       }
+      refreshPlayerKit(instance, p);
       const x = (p.x || 0) * sx;
       const z = (p.z || 0) * sz;
       instance.root.position.x += (x - instance.root.position.x) * Math.min(1, dt * 13.5);
@@ -643,19 +691,20 @@ import * as SkeletonUtils from 'https://cdn.jsdelivr.net/npm/three@0.188.0/examp
       const wantsRun = (p.anim || 0) > .62;
       const wantsWalk = (p.anim || 0) > .10;
       const needsProcedural = (wantsRun && !instance.animations.run) || (wantsWalk && !instance.animations.walk) || (!wantsWalk && !instance.animations.idle) || (p.action === 'jump' && !instance.animations.jump) || ((p.action === 'foul' || p.action === 'slide' || p.action === 'dive') && !instance.animations.fall) || (p.celebrating && !instance.animations.cheer);
+      const statRate = THREE.MathUtils.clamp(p.animationRate || (.66 + (p.pace || 75) * .0039 + (p.overall || 75) * .001 + (p.dribbling || 75) * .00055 + (p.physical || 75) * .00035), .68, 1.48);
       if (desired && !needsProcedural) setAnimation(instance, desired, .2);
       else if (instance.action) {
         instance.action.fadeOut(.14);
         instance.action = null; instance.current = null;
       }
       if (instance.action) {
-        instance.action.setEffectiveTimeScale(p.action === 'jump' ? .95 : .92 + (p.anim || 0) * .34);
+        instance.action.setEffectiveTimeScale((p.action === 'jump' ? .95 : .92 + (p.anim || 0) * .34) * statRate);
         if (!instance.phaseApplied) { instance.mixer.setTime(instance.phase); instance.phaseApplied = true; }
       }
       instance.mixer.update(dt);
       if (needsProcedural || !desired) applyProceduralPose(instance, p, now);
 
-      const phase = now * (.004 + (p.anim || 0) * .010) + instance.uniform.phase;
+      const phase = now * (.004 + (p.anim || 0) * .010) * statRate + instance.uniform.phase;
       const bob = (p.anim || 0) > .10 ? Math.abs(Math.sin(phase * 2)) * .028 : Math.sin(phase) * .007;
       const targetY = (p.action === 'jump') ? .25 : (p.action === 'foul' || p.action === 'slide') ? -.08 : 0;
       instance.root.position.y += ((instance.baseY + targetY + bob) - instance.root.position.y) * Math.min(1, dt * 14);

@@ -92,10 +92,10 @@ const materialTextures=[
  loadMaterialTexture(4,"./textures/football-leather.jpg",[232,234,225])
 ];
 gl.uniform1i(loc.grassTex,0);gl.uniform1i(loc.fabricTex,1);gl.uniform1i(loc.skinTex,2);gl.uniform1i(loc.stadiumTex,3);gl.uniform1i(loc.ballTex,4);
-// Regulation-size pitch for the broadcast camera. Team selections, line-ups,
-// player ratings, kits, formations and AI remain unchanged from the previous build.
-const MEGA_FIELD_W=68,MEGA_FIELD_L=105;
-const WORLD_X=MEGA_FIELD_W/52,WORLD_Z=MEGA_FIELD_L/84,PLAYER_HEIGHT_SCALE=.82,BALL_RADIUS=.36,BALL_CONTROL_OFFSET=1.05;
+// Expanded XL pitch: the playable surface itself is larger; the broadcast camera is intentionally unchanged.
+// The field uses the maximum general Laws-of-the-Game dimensions as an arcade-sized venue.
+const MEGA_FIELD_W=105,MEGA_FIELD_L=160;
+const WORLD_X=MEGA_FIELD_W/52,WORLD_Z=MEGA_FIELD_L/84,PLAYER_HEIGHT_SCALE=.82,PLAYER_MODEL_SCALE=.5,BALL_RADIUS=.36,BALL_CONTROL_OFFSET=1.05;
 
 function mesh(positions,normals,indices){const p=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,p);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(positions),gl.STATIC_DRAW);const n=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(normals),gl.STATIC_DRAW);const ix=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ix);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);return {p,n,ix,count:indices.length,positions,normals,indices};}
 function cube(){const faces=[
@@ -179,9 +179,10 @@ function lookAt(eye,center,up){let z=norm3([eye[0]-center[0],eye[1]-center[1],ey
 let view=I(),proj=I(),viewProj=I();
 function drawMesh(q,color,material=0,scaleXZ=true){let model=I();if(scaleXZ){model[0]=WORLD_X;model[10]=WORLD_Z;}let mvp=matMul(viewProj,model);gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniform3f(loc.scale,scaleXZ?WORLD_X:1,1,scaleXZ?WORLD_Z:1);gl.uniform1f(loc.rotation,0);gl.uniform4f(loc.color,color[0],color[1],color[2],1);gl.uniform1f(loc.material,material);gl.bindBuffer(gl.ARRAY_BUFFER,q.p);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,q.n);gl.enableVertexAttribArray(loc.norm);gl.vertexAttribPointer(loc.norm,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.ix);gl.drawElements(gl.TRIANGLES,q.count,gl.UNSIGNED_SHORT,0);}
 function worldYaw(rot){return Math.atan2(Math.sin(rot)*WORLD_X,Math.cos(rot)*WORLD_Z);}
-function drawLocalMesh(q,x,y,z,rot,color,material=0){let model=matMul(matMul(T(x*WORLD_X,y*PLAYER_HEIGHT_SCALE,z*WORLD_Z),RY(worldYaw(rot))),S(1,PLAYER_HEIGHT_SCALE,1)),mvp=matMul(viewProj,model);gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniform3f(loc.scale,1,PLAYER_HEIGHT_SCALE,1);gl.uniform1f(loc.rotation,worldYaw(rot));gl.uniform4f(loc.color,color[0],color[1],color[2],1);gl.uniform1f(loc.material,material);gl.bindBuffer(gl.ARRAY_BUFFER,q.p);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,q.n);gl.enableVertexAttribArray(loc.norm);gl.vertexAttribPointer(loc.norm,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.ix);gl.drawElements(gl.TRIANGLES,q.count,gl.UNSIGNED_SHORT,0);}
+function drawLocalMesh(q,x,y,z,rot,color,material=0){let s=activePlayerRenderScale,model=matMul(matMul(T(x*WORLD_X,y*PLAYER_HEIGHT_SCALE*s,z*WORLD_Z),RY(worldYaw(rot))),S(s,PLAYER_HEIGHT_SCALE*s,s)),mvp=matMul(viewProj,model);gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniform3f(loc.scale,1,PLAYER_HEIGHT_SCALE,1);gl.uniform1f(loc.rotation,worldYaw(rot));gl.uniform4f(loc.color,color[0],color[1],color[2],1);gl.uniform1f(loc.material,material);gl.bindBuffer(gl.ARRAY_BUFFER,q.p);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,q.n);gl.enableVertexAttribArray(loc.norm);gl.vertexAttribPointer(loc.norm,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.ix);gl.drawElements(gl.TRIANGLES,q.count,gl.UNSIGNED_SHORT,0);}
 function draw(which,x,y,z,sx,sy,sz,color,rot=0,material=0){let model=matMul(matMul(T(x*WORLD_X,y,z*WORLD_Z),RY(worldYaw(rot))),S(sx,sy,sz)),mvp=matMul(viewProj,model);gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniform3f(loc.scale,sx,sy,sz);gl.uniform1f(loc.rotation,worldYaw(rot));gl.uniform4f(loc.color,color[0],color[1],color[2],1);gl.uniform1f(loc.material,material);const q=M[which];gl.bindBuffer(gl.ARRAY_BUFFER,q.p);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,q.n);gl.enableVertexAttribArray(loc.norm);gl.vertexAttribPointer(loc.norm,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.ix);gl.drawElements(gl.TRIANGLES,q.count,gl.UNSIGNED_SHORT,0);}
-function drawPlayer(which,x,y,z,sx,sy,sz,color,rot=0,material=0){draw(which,x,y*PLAYER_HEIGHT_SCALE,z,sx,sy*PLAYER_HEIGHT_SCALE,sz,color,rot,material);}
+let activePlayerRenderScale=1,activePlayerOriginX=0,activePlayerOriginZ=0;
+function drawPlayer(which,x,y,z,sx,sy,sz,color,rot=0,material=0){const s=activePlayerRenderScale,px=activePlayerOriginX+(x-activePlayerOriginX)*s,pz=activePlayerOriginZ+(z-activePlayerOriginZ)*s;draw(which,px,y*s*PLAYER_HEIGHT_SCALE,pz,sx*s,sy*s*PLAYER_HEIGHT_SCALE,sz*s,color,rot,material);}
 const C={grass:[.045,.34,.17],stripe:[.065,.405,.21],white:[.88,.94,.87],dark:[.10,.17,.19],stand:[.09,.15,.22],roof:[.035,.08,.13],metal:[.26,.36,.43],crowd1:[.78,.82,.86],crowd2:[.10,.35,.64],crowd3:[.82,.20,.16],crowd4:[.89,.68,.22],blue:[.025,.42,.95],blue2:[.10,.62,1],red:[.90,.12,.10],red2:[1,.34,.25],gk:[.95,.73,.10],skin:[.82,.58,.40],skin2:[.56,.34,.23],skin3:[.93,.72,.56],black:[.03,.04,.05],ball:[.95,.96,.90]};
 // Player geometry is merged into a few meshes to stay light on older Intel Macs.
 const PLAYER_KIT=mergeInstances([
@@ -253,7 +254,8 @@ function stadium(){
 }
 function player(p,t){
  if(window.FC28ThreeRendererActive)return;
- const run=p.anim||0,phase=t*10.8+p.phase,step=Math.sin(phase)*run*.42;
+ activePlayerRenderScale=PLAYER_MODEL_SCALE;activePlayerOriginX=p.x;activePlayerOriginZ=p.z;
+ const run=p.anim||0,phase=t*10.8*(p.animRate||1)+p.phase,step=Math.sin(phase)*run*.42;
  const bob=Math.abs(Math.sin(phase))*(.012+.042*run),sway=Math.sin(phase)*(.018+.055*run);
  const action=p.action||"",actionProgress=action&&p.actionTimer>0?1-p.actionTimer/(action==="foul"?1.05:action==="slide"?.62:.82):0;
  const jumpLift=action==="jump"?Math.sin(clamp(actionProgress,0,1)*Math.PI)*.68:0;
@@ -332,23 +334,69 @@ function player(p,t){
 }
 // FC 28 custom fantasy squads. Ratings are prototype balance values, not official EA ratings.
 const TEAM_CATALOG=[
- {id:"madrid",name:"REAL MADRID",short:"RMA",badge:"#dce8f4",formation:"4-3-3",rating:94,style:"KONTROLLE · TEMPO",colors:{kit:[.88,.91,.96],trim:[.25,.62,.94],shorts:[.08,.12,.23],socks:[.88,.91,.96],number:[.06,.12,.25]},players:[
+ {id:"madrid",kitTexture:"./textures/kits/madrid.jpg",name:"REAL MADRID",short:"RMA",badge:"#dce8f4",formation:"4-3-3",rating:94,style:"KONTROLLE · TEMPO",colors:{kit:[.88,.91,.96],trim:[.25,.62,.94],shorts:[.08,.12,.23],socks:[.88,.91,.96],number:[.06,.12,.25]},players:[
   ["Courtois","TW",91,54,30,78],["Mendy","LV",86,88,48,78],["Rüdiger","IV",90,76,45,72],["Militão","IV",88,84,47,75],["Valverde","RV",91,92,79,86],["Tchouaméni","ZM",89,73,71,86],["Camavinga","ZM",90,88,72,88],["Bellingham","ZM",95,87,91,90],["Vinícius Jr.","LF",96,98,88,89],["Rodrygo","RF",92,91,89,90],["Mbappé","ST",98,99,97,88]]},
- {id:"bayern",name:"FC BAYERN",short:"FCB",badge:"#d51f35",formation:"4-2-3-1",rating:93,style:"POWER · PRESSING",colors:{kit:[.78,.035,.095],trim:[.97,.91,.88],shorts:[.12,.025,.055],socks:[.82,.05,.10],number:[1,.94,.88]},players:[
+ {id:"bayern",kitTexture:"./textures/kits/bayern.jpg",name:"FC BAYERN",short:"FCB",badge:"#d51f35",formation:"4-2-3-1",rating:93,style:"POWER · PRESSING",colors:{kit:[.78,.035,.095],trim:[.97,.91,.88],shorts:[.12,.025,.055],socks:[.82,.05,.10],number:[1,.94,.88]},players:[
   ["Neuer","TW",90,52,32,82],["Davies","LV",92,98,58,82],["Upamecano","IV",89,85,47,78],["Tah","IV",88,68,42,76],["Kimmich","RV",91,72,75,94],["Pavlović","ZM",88,70,69,87],["Goretzka","ZM",89,79,77,82],["Musiala","ZM",96,93,91,94],["Luis Díaz","LF",93,96,86,87],["Olise","RF",94,88,91,94],["Kane","ST",97,73,98,91]]},
- {id:"barca",name:"FC BARCELONA",short:"BAR",badge:"#173d80",formation:"4-3-3",rating:93,style:"BALLBESITZ · TECHNIK",colors:{kit:[.055,.16,.48],trim:[.73,.035,.10],shorts:[.035,.10,.30],socks:[.06,.16,.48],number:[1,.78,.20]},players:[
+ {id:"barca",kitTexture:"./textures/kits/barca.jpg",name:"FC BARCELONA",short:"BAR",badge:"#173d80",formation:"4-3-3",rating:93,style:"BALLBESITZ · TECHNIK",colors:{kit:[.055,.16,.48],trim:[.73,.035,.10],shorts:[.035,.10,.30],socks:[.06,.16,.48],number:[1,.78,.20]},players:[
   ["Ter Stegen","TW",90,54,30,84],["Balde","LV",89,94,58,82],["Araújo","IV",91,82,48,76],["Cubarsí","IV",89,72,42,86],["Koundé","RV",91,88,55,83],["De Jong","ZM",92,80,73,94],["Gavi","ZM",90,84,76,89],["Pedri","ZM",96,78,84,97],["Raphinha","LF",94,91,91,89],["Lamine Yamal","RF",98,96,92,97],["Lewandowski","ST",93,69,97,86]]},
- {id:"city",name:"MANCHESTER CITY",short:"MCI",badge:"#79c9e8",formation:"4-3-3",rating:94,style:"PASS-SPIEL · DOMINANZ",colors:{kit:[.30,.72,.91],trim:[.94,.97,.99],shorts:[.055,.22,.38],socks:[.28,.70,.90],number:[.04,.18,.30]},players:[
+ {id:"city",kitTexture:"./textures/kits/city.jpg",name:"MANCHESTER CITY",short:"MCI",badge:"#79c9e8",formation:"4-3-3",rating:94,style:"PASS-SPIEL · DOMINANZ",colors:{kit:[.30,.72,.91],trim:[.94,.97,.99],shorts:[.055,.22,.38],socks:[.28,.70,.90],number:[.04,.18,.30]},players:[
   ["Ederson","TW",90,66,34,91],["Gvardiol","LV",91,86,62,83],["Rúben Dias","IV",92,65,48,84],["Stones","IV",89,70,62,91],["Walker","RV",88,94,52,78],["Rodri","ZM",97,68,82,96],["Bernardo Silva","ZM",94,79,83,96],["Foden","ZM",94,90,92,91],["Doku","LF",92,99,82,87],["Savinho","RF",91,96,81,89],["Haaland","ST",98,96,99,79]]},
- {id:"liverpool",name:"LIVERPOOL",short:"LIV",badge:"#d51b30",formation:"4-3-3",rating:93,style:"GEGENPRESSING · SPEED",colors:{kit:[.73,.025,.07],trim:[.98,.93,.87],shorts:[.10,.035,.06],socks:[.75,.035,.08],number:[1,.94,.88]},players:[
+ {id:"liverpool",kitTexture:"./textures/kits/liverpool.jpg",name:"LIVERPOOL",short:"LIV",badge:"#d51b30",formation:"4-3-3",rating:93,style:"GEGENPRESSING · SPEED",colors:{kit:[.73,.025,.07],trim:[.98,.93,.87],shorts:[.10,.035,.06],socks:[.75,.035,.08],number:[1,.94,.88]},players:[
   ["Alisson","TW",92,58,34,83],["Robertson","LV",89,83,65,87],["Van Dijk","IV",94,75,66,86],["Konaté","IV",91,86,48,77],["Bradley","RV",88,88,55,82],["Mac Allister","ZM",93,71,82,94],["Gravenberch","ZM",91,86,75,89],["Szoboszlai","ZM",92,87,87,90],["Gakpo","LF",91,87,88,86],["Salah","RF",96,91,96,90],["Isak","ST",95,94,94,87]]},
- {id:"arsenal",name:"ARSENAL",short:"ARS",badge:"#df2637",formation:"4-2-3-1",rating:93,style:"KOMPAKT · KREATIV",colors:{kit:[.76,.035,.07],trim:[.96,.96,.93],shorts:[.94,.94,.91],socks:[.76,.035,.07],number:[1,.94,.88]},players:[
+ {id:"arsenal",kitTexture:"./textures/kits/arsenal.jpg",name:"ARSENAL",short:"ARS",badge:"#df2637",formation:"4-2-3-1",rating:93,style:"KOMPAKT · KREATIV",colors:{kit:[.76,.035,.07],trim:[.96,.96,.93],shorts:[.94,.94,.91],socks:[.76,.035,.07],number:[1,.94,.88]},players:[
   ["Raya","TW",91,54,31,86],["Calafiori","LV",89,82,61,86],["Gabriel","IV",92,72,50,78],["Saliba","IV",95,86,53,86],["Timber","RV",91,88,64,88],["Rice","ZM",95,84,82,90],["Merino","ZM",89,68,74,87],["Ødegaard","ZM",94,75,88,97],["Martinelli","LF",92,96,88,86],["Saka","RF",97,94,93,94],["Havertz","ST",92,80,90,87]]},
- {id:"psg",name:"PARIS SG",short:"PSG",badge:"#26336b",formation:"4-3-3",rating:93,style:"TEMPO · DRIBBLING",colors:{kit:[.035,.07,.24],trim:[.86,.055,.28],shorts:[.025,.04,.16],socks:[.035,.07,.24],number:[.78,.87,1]},players:[
+ {id:"psg",kitTexture:"./textures/kits/psg.jpg",name:"PARIS SG",short:"PSG",badge:"#26336b",formation:"4-3-3",rating:93,style:"TEMPO · DRIBBLING",colors:{kit:[.035,.07,.24],trim:[.86,.055,.28],shorts:[.025,.04,.16],socks:[.035,.07,.24],number:[.78,.87,1]},players:[
   ["Chevalier","TW",90,58,32,81],["Nuno Mendes","LV",94,96,64,86],["Pacho","IV",90,81,42,78],["Marquinhos","IV",91,77,53,86],["Hakimi","RV",96,98,72,83],["João Neves","ZM",93,83,77,94],["Vitinha","ZM",95,76,82,97],["Fabián Ruiz","ZM",91,68,84,92],["Kvaratskhelia","LF",95,94,91,92],["Dembélé","RF",96,97,90,93],["Doué","ST",93,93,88,89]]},
- {id:"dortmund",name:"BORUSSIA DORTMUND",short:"BVB",badge:"#f4d322",formation:"4-2-3-1",rating:90,style:"KONTER · LAUFTEMPO",colors:{kit:[.96,.75,.035],trim:[.055,.07,.09],shorts:[.055,.07,.09],socks:[.96,.75,.035],number:[.035,.045,.055]},players:[
+ {id:"dortmund",kitTexture:"./textures/kits/dortmund.jpg",name:"BORUSSIA DORTMUND",short:"BVB",badge:"#f4d322",formation:"4-2-3-1",rating:90,style:"KONTER · LAUFTEMPO",colors:{kit:[.96,.75,.035],trim:[.055,.07,.09],shorts:[.055,.07,.09],socks:[.96,.75,.035],number:[.035,.045,.055]},players:[
   ["Kobel","TW",92,60,30,78],["Bensebaini","LV",87,75,55,78],["Schlotterbeck","IV",91,78,59,86],["Anton","IV",88,70,47,81],["Ryerson","RV",89,91,61,83],["Sabitzer","ZM",90,78,82,89],["Nmecha","ZM",88,82,75,84],["Brandt","ZM",92,79,88,93],["Adeyemi","LF",94,99,84,82],["Beier","RF",90,95,85,83],["Guirassy","ST",94,78,96,82]]}
+ ];
+
+// Twenty additional selectable clubs. Player ratings are custom FC 28 fantasy balance values.
+function kitColors(home,trim,shorts,socks){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return {kit:rgb(home),trim:rgb(trim),shorts:rgb(shorts),socks:rgb(socks),number:rgb(trim)};}
+const EXTRA_CLUB_CONFIG=[
+  {id:"inter",name:"INTER MILAN",short:"INT",badge:"#0b1d3a",formation:"3-5-2",rating:91,style:"KONTROLLE · KONTER",colors:kitColors("#0b1d3a","#1598d5","#07111f","#f4f7fb"),kitTexture:"./textures/kits/inter.jpg",rosterText:"Yann Sommer|TW;Federico Dimarco|LV;Alessandro Bastoni|IV;Benjamin Pavard|IV;Denzel Dumfries|RV;Nicolò Barella|ZM;Hakan Çalhanoğlu|ZM;Henrikh Mkhitaryan|ZM;Marcus Thuram|LF;Lautaro Martínez|ST;Mehdi Taremi|ST"},
+  {id:"milan",name:"AC MILAN",short:"MIL",badge:"#b5122b",formation:"4-2-3-1",rating:89,style:"TEMPO · TECHNIK",colors:kitColors("#b5122b","#f4f4f0","#111820","#f8f6f1"),kitTexture:"./textures/kits/milan.jpg",rosterText:"Mike Maignan|TW;Theo Hernández|LV;Fikayo Tomori|IV;Strahinja Pavlović|IV;Davide Calabria|RV;Tijjani Reijnders|ZM;Youssouf Fofana|ZM;Ruben Loftus-Cheek|ZM;Rafael Leão|LF;Christian Pulisic|RF;Álvaro Morata|ST"},
+  {id:"juventus",name:"JUVENTUS",short:"JUV",badge:"#f5f5f2",formation:"4-3-3",rating:89,style:"DISZIPLIN · PRESSING",colors:kitColors("#f5f5f2","#111820","#111820","#f5f5f2"),kitTexture:"./textures/kits/juventus.jpg",rosterText:"Michele Di Gregorio|TW;Andrea Cambiaso|LV;Bremer|IV;Federico Gatti|IV;Pierre Kalulu|RV;Manuel Locatelli|ZM;Khéphren Thuram|ZM;Teun Koopmeiners|ZM;Kenan Yıldız|LF;Francisco Conceição|RF;Dušan Vlahović|ST"},
+  {id:"atleti",name:"ATLÉTICO MADRID",short:"ATM",badge:"#c51c32",formation:"4-4-2",rating:89,style:"KAMPFGEIST · KOMPAKT",colors:kitColors("#c51c32","#f5f5f1","#17243d","#f5f5f1"),kitTexture:"./textures/kits/atleti.jpg",rosterText:"Jan Oblak|TW;Samuel Lino|LV;José Giménez|IV;Robin Le Normand|IV;Nahuel Molina|RV;Rodrigo De Paul|ZM;Koke|ZM;Marcos Llorente|ZM;Julián Álvarez|LF;Antoine Griezmann|RF;Alexander Sørloth|ST"},
+  {id:"chelsea",name:"CHELSEA",short:"CHE",badge:"#0752a0",formation:"4-2-3-1",rating:88,style:"JUNG · SCHNELL",colors:kitColors("#0752a0","#f4f7fb","#062a56","#f5f8fc"),kitTexture:"./textures/kits/chelsea.jpg",rosterText:"Robert Sánchez|TW;Marc Cucurella|LV;Levi Colwill|IV;Wesley Fofana|IV;Reece James|RV;Moisés Caicedo|ZM;Enzo Fernández|ZM;Cole Palmer|ZM;Pedro Neto|LF;Noni Madueke|RF;Nicolas Jackson|ST"},
+  {id:"manutd",name:"MANCHESTER UNITED",short:"MUN",badge:"#b70d20",formation:"4-2-3-1",rating:87,style:"DIREKT · KONTER",colors:kitColors("#b70d20","#f5f0e9","#101820","#f4eee5"),kitTexture:"./textures/kits/manutd.jpg",rosterText:"André Onana|TW;Diogo Dalot|LV;Lisandro Martínez|IV;Matthijs de Ligt|IV;Noussair Mazraoui|RV;Kobbie Mainoo|ZM;Casemiro|ZM;Bruno Fernandes|ZM;Alejandro Garnacho|LF;Marcus Rashford|RF;Rasmus Højlund|ST"},
+  {id:"spurs",name:"TOTTENHAM",short:"TOT",badge:"#f4f7fb",formation:"4-3-3",rating:86,style:"BALLBESITZ · TEMPO",colors:kitColors("#f4f7fb","#13274b","#13274b","#f4f7fb"),kitTexture:"./textures/kits/spurs.jpg",rosterText:"Guglielmo Vicario|TW;Destiny Udogie|LV;Micky van de Ven|IV;Cristian Romero|IV;Pedro Porro|RV;Yves Bissouma|ZM;Rodrigo Bentancur|ZM;James Maddison|ZM;Son Heung-min|LF;Dejan Kulusevski|RF;Dominic Solanke|ST"},
+  {id:"newcastle",name:"NEWCASTLE UNITED",short:"NEW",badge:"#111a23",formation:"4-3-3",rating:86,style:"POWER · PRESSING",colors:kitColors("#111a23","#f2f4f5","#101820","#f5f5f5"),kitTexture:"./textures/kits/newcastle.jpg",rosterText:"Nick Pope|TW;Lewis Hall|LV;Sven Botman|IV;Fabian Schär|IV;Kieran Trippier|RV;Bruno Guimarães|ZM;Sandro Tonali|ZM;Joelinton|ZM;Anthony Gordon|LF;Harvey Barnes|RF;Alexander Isak|ST"},
+  {id:"leverkusen",name:"BAYER LEVERKUSEN",short:"B04",badge:"#d51d26",formation:"3-4-2-1",rating:90,style:"DYNAMIK · BALLBESITZ",colors:kitColors("#d51d26","#171b20","#14191e","#f4f3ef"),kitTexture:"./textures/kits/leverkusen.jpg",rosterText:"Lukáš Hrádecký|TW;Alejandro Grimaldo|LV;Jonathan Tah|IV;Edmond Tapsoba|IV;Jeremie Frimpong|RV;Granit Xhaka|ZM;Exequiel Palacios|ZM;Florian Wirtz|ZM;Amine Adli|LF;Patrik Schick|ST;Victor Boniface|ST"},
+  {id:"leipzig",name:"RB LEIPZIG",short:"RBL",badge:"#e32636",formation:"4-2-2-2",rating:86,style:"JUNG · HOHES PRESSING",colors:kitColors("#e32636","#f6f6f6","#e32636","#f8f8f8"),kitTexture:"./textures/kits/leipzig.jpg",rosterText:"Péter Gulácsi|TW;David Raum|LV;Castello Lukeba|IV;Willi Orbán|IV;Benjamin Henrichs|RV;Xaver Schlager|ZM;Amadou Haidara|ZM;Xavi Simons|ZM;Loïs Openda|LF;Antonio Nusa|RF;Benjamin Šeško|ST"},
+  {id:"sevilla",name:"SEVILLA FC",short:"SEV",badge:"#d51b30",formation:"4-2-3-1",rating:84,style:"ERFAHRUNG · KONTER",colors:kitColors("#d51b30","#f4f4f0","#d21a31","#f4f4f0"),kitTexture:"./textures/kits/sevilla.jpg",rosterText:"Ørjan Nyland|TW;Marcos Acuña|LV;Loïc Badé|IV;Sergio Ramos|IV;Jesús Navas|RV;Boubakary Soumaré|ZM;Ivan Rakitić|ZM;Óliver Torres|ZM;Lucas Ocampos|LF;Dodi Lukébakio|RF;Youssef En-Nesyri|ST"},
+  {id:"napoli",name:"SSC NAPOLI",short:"NAP",badge:"#1689d2",formation:"4-3-3",rating:88,style:"TECHNIK · ANGRIFF",colors:kitColors("#1689d2","#f8fbff","#1689d2","#f8fbff"),kitTexture:"./textures/kits/napoli.jpg",rosterText:"Alex Meret|TW;Mathías Olivera|LV;Amir Rrahmani|IV;Alessandro Buongiorno|IV;Giovanni Di Lorenzo|RV;Stanislav Lobotka|ZM;Frank Anguissa|ZM;Scott McTominay|ZM;Khvicha Kvaratskhelia|LF;Matteo Politano|RF;Romelu Lukaku|ST"},
+  {id:"roma",name:"AS ROMA",short:"ROM",badge:"#8f1936",formation:"3-4-2-1",rating:86,style:"KREATIV · KAMPF",colors:kitColors("#8f1936","#e6b54d","#5f1227","#e7c56e"),kitTexture:"./textures/kits/roma.jpg",rosterText:"Mile Svilar|TW;Angeliño|LV;Gianluca Mancini|IV;Evan Ndicka|IV;Zeki Çelik|RV;Leandro Paredes|ZM;Bryan Cristante|ZM;Lorenzo Pellegrini|ZM;Paulo Dybala|LF;Stephan El Shaarawy|RF;Artem Dovbyk|ST"},
+  {id:"benfica",name:"SL BENFICA",short:"BEN",badge:"#d51d2a",formation:"4-2-3-1",rating:88,style:"FLÜGEL · TECHNIK",colors:kitColors("#d51d2a","#f7f4ed","#d51d2a","#f7f4ed"),kitTexture:"./textures/kits/benfica.jpg",rosterText:"Anatoliy Trubin|TW;Álvaro Carreras|LV;Nicolás Otamendi|IV;António Silva|IV;Alexander Bah|RV;Florentino Luís|ZM;Orkun Kökçü|ZM;João Mário|ZM;Ángel Di María|LF;Rafa Silva|RF;Vangelis Pavlidis|ST"},
+  {id:"porto",name:"FC PORTO",short:"FCP",badge:"#0758a8",formation:"4-3-3",rating:87,style:"DUELLE · TEMPO",colors:kitColors("#0758a8","#f4f7fb","#0758a8","#f4f7fb"),kitTexture:"./textures/kits/porto.jpg",rosterText:"Diogo Costa|TW;Wendell|LV;Pepe|IV;Otávio|IV;João Mário|RV;Alan Varela|ZM;Nico González|ZM;Pepê|ZM;Galeno|LF;Francisco Conceição|RF;Evanilson|ST"},
+  {id:"sporting",name:"SPORTING CP",short:"SCP",badge:"#087a4c",formation:"3-4-3",rating:88,style:"FLÜGEL · PRESSING",colors:kitColors("#087a4c","#f4f4f0","#087a4c","#f4f4f0"),kitTexture:"./textures/kits/sporting.jpg",rosterText:"Franco Israel|TW;Nuno Santos|LV;Gonçalo Inácio|IV;Ousmane Diomande|IV;Geny Catamo|RV;Morten Hjulmand|ZM;Hidemasa Morita|ZM;Pedro Gonçalves|ZM;Francisco Trincão|LF;Marcus Edwards|RF;Viktor Gyökeres|ST"},
+  {id:"ajax",name:"AJAX AMSTERDAM",short:"AJA",badge:"#d51e2b",formation:"4-3-3",rating:85,style:"JUGEND · BALLBESITZ",colors:kitColors("#d51e2b","#f4f4f0","#d51e2b","#f4f4f0"),kitTexture:"./textures/kits/ajax.jpg",rosterText:"Remko Pasveer|TW;Jorrel Hato|LV;Josip Šutalo|IV;Devyne Rensch|IV;Anton Gaaei|RV;Kenneth Taylor|ZM;Jordan Henderson|ZM;Steven Berghuis|ZM;Steven Bergwijn|LF;Brian Brobbey|RF;Chuba Akpom|ST"},
+  {id:"feyenoord",name:"FEYENOORD",short:"FEY",badge:"#e31d32",formation:"4-3-3",rating:85,style:"INTENSITÄT · PRESSING",colors:kitColors("#e31d32","#f4f4f0","#111820","#f4f4f0"),kitTexture:"./textures/kits/feyenoord.jpg",rosterText:"Justin Bijlow|TW;Quilindschy Hartman|LV;Dávid Hancko|IV;Gernot Trauner|IV;Lutsharel Geertruida|RV;Mats Wieffer|ZM;Quinten Timber|ZM;Calvin Stengs|ZM;Igor Paixão|LF;Yankuba Minteh|RF;Santiago Giménez|ST"},
+  {id:"marseille",name:"OLYMPIQUE MARSEILLE",short:"OM",badge:"#1f67c1",formation:"4-3-3",rating:86,style:"TEMPO · DIREKT",colors:kitColors("#1f67c1","#f5f7fb","#f5f7fb","#1f67c1"),kitTexture:"./textures/kits/marseille.jpg",rosterText:"Gerónimo Rulli|TW;Quentin Merlin|LV;Leonardo Balerdi|IV;Chancel Mbemba|IV;Jonathan Clauss|RV;Jordan Veretout|ZM;Geoffrey Kondogbia|ZM;Amine Harit|ZM;Pierre-Emerick Aubameyang|LF;Ismaïla Sarr|RF;Mason Greenwood|ST"},
+  {id:"monaco",name:"AS MONACO",short:"ASM",badge:"#c51c30",formation:"4-2-3-1",rating:85,style:"KONTER · TECHNIK",colors:kitColors("#c51c30","#f5f5f5","#d01e35","#f5f5f5"),kitTexture:"./textures/kits/monaco.jpg",rosterText:"Philipp Köhn|TW;Caio Henrique|LV;Wilfried Singo|IV;Guillermo Maripán|IV;Vanderson|RV;Youssouf Fofana|ZM;Denis Zakaria|ZM;Aleksandr Golovin|ZM;Takumi Minamino|LF;Folarin Balogun|RF;Wissam Ben Yedder|ST"}
 ];
+function makeFantasyRoster(team,seed){
+ const names=team.rosterText.split(';').map(v=>{const [name,pos]=v.split('|');return {name,pos};});
+ const nums=[1,3,4,5,2,6,8,10,11,7,9];
+ return names.map((p,i)=>{
+  const wobble=((seed*13+i*7)%7)-3;
+  const pos=p.pos,base=team.rating;
+  const role=pos==='TW'?'gk':(['LV','IV','RV'].includes(pos)?'def':(['ZM','DM','OM'].includes(pos)?'mid':(['LF','RF','LA','RA'].includes(pos)?'wing':'str')));
+  let overall=base+(role==='gk'?-1:role==='def'?-4:role==='mid'?0:role==='wing'?1:2)+wobble;
+  let pace=role==='gk'?52+((seed+i*3)%10):role==='def'?70+((seed+i*9)%21):role==='mid'?69+((seed+i*7)%22):role==='wing'?87+((seed+i*5)%12):77+((seed+i*4)%18);
+  let shooting=role==='gk'?28+((seed+i)%9):role==='def'?48+((seed+i*3)%23):role==='mid'?68+((seed+i*5)%20):role==='wing'?79+((seed+i*6)%15):89+((seed+i*3)%10);
+  let passing=role==='gk'?69+((seed+i*7)%20):role==='def'?67+((seed+i*5)%20):role==='mid'?82+((seed+i*7)%15):role==='wing'?76+((seed+i*9)%17):72+((seed+i*4)%16);
+  let dribbling=role==='gk'?46+((seed+i)%13):role==='def'?57+((seed+i*5)%22):role==='mid'?78+((seed+i*3)%18):role==='wing'?87+((seed+i*4)%12):76+((seed+i*7)%18);
+  let defending=role==='gk'?22+((seed+i*3)%14):role==='def'?79+((seed+i*2)%17):role==='mid'?59+((seed+i*5)%23):role==='wing'?32+((seed+i*4)%20):25+((seed+i*3)%18);
+  let physical=role==='gk'?72+((seed+i*5)%18):role==='def'?78+((seed+i*3)%18):role==='mid'?69+((seed+i*7)%23):role==='wing'?63+((seed+i*5)%21):76+((seed+i*2)%20);
+  
+  const clampStat=v=>Math.max(25,Math.min(99,Math.round(v)));
+  return [p.name,pos,clampStat(overall),clampStat(pace),clampStat(shooting),clampStat(passing),nums[i],clampStat(dribbling),clampStat(defending),clampStat(physical)];
+ });
+}
+for(let i=0;i<EXTRA_CLUB_CONFIG.length;i++){const t=EXTRA_CLUB_CONFIG[i];TEAM_CATALOG.push({...t,players:makeFantasyRoster(t,i+11)});}
+
 let selectedTeams=[TEAM_CATALOG[0],TEAM_CATALOG[1]];
 let selectedLegendRonaldo=false;
 const FORMATION_COORDS={
@@ -357,6 +405,15 @@ const FORMATION_COORDS={
  "4-3-3":[[-23,-33],[-8,-35],[8,-35],[23,-33],[-20,-19],[0,-21],[20,-19],[-23,-5],[0,-3.8],[23,-5]],
  "4-2-3-1":[[-23,-33],[-8,-35],[8,-35],[23,-33],[-11,-19],[11,-19],[-23,-9],[0,-11],[23,-9],[0,-3.8]]
 };
+function playerSkillProfile(meta,role="mid"){
+ const o=Number(meta[2])||75,pace=Number(meta[3])||75,shoot=Number(meta[4])||70,pass=Number(meta[5])||75;
+ const isGK=role==="gk"||meta[1]==="TW",isDef=["DEF","LV","IV","RV"].includes(role)||["LV","IV","RV"].includes(meta[1]);
+ return {
+  dribbling:Math.round(meta[7]??(isGK?48:pace*.28+pass*.34+shoot*.20+o*.18)),
+  defending:Math.round(meta[8]??(isGK?28:isDef?o*.74+18:o*.38+12)),
+  physical:Math.round(meta[9]??(isGK?76:isDef?o*.45+pace*.16+34:o*.46+pace*.20+25))
+ };
+}
 function makeTeam(team){
  const data=selectedTeams[team],coords=FORMATION_COORDS[data.formation]||FORMATION_COORDS["4-3-3"],roster=data.players;
  const fieldPlayers=roster.slice(1).map(player=>player.slice());
@@ -364,14 +421,15 @@ function makeTeam(team){
  const arr=coords.map((v,i)=>{
   const meta=fieldPlayers[i],z=team===0?v[1]:-v[1];
   const role=i<4?"DEF":(i<7?"MID":"FWD");
+  const skills=playerSkillProfile(meta,role);
   return {x:v[0],z,team,dir:team===0?0:Math.PI,user:team===0&&i===9,phase:i*1.73+team*.6,
-   role,position:meta[1],name:meta[0],number:meta[6]||[3,4,5,2,8,6,10,11,7,9][i],overall:meta[2],pace:meta[3],shooting:meta[4],passing:meta[5],
+   role,position:meta[1],name:meta[0],number:meta[6]||[3,4,5,2,8,6,10,11,7,9][i],overall:meta[2],pace:meta[3],shooting:meta[4],passing:meta[5],dribbling:skills.dribbling,defending:skills.defending,physical:skills.physical,
    homeX:v[0],homeZ:z,heightScale:.94+((i*7+team*3)%7)*.018,skinTone:(i*3+team)%5,
    hairColor:[[.045,.032,.025],[.12,.065,.028],[.025,.022,.02],[.23,.12,.045],[.075,.075,.075]][(i+team*2)%5],
    hairStyle:(i*2+team)%5,beardStyle:(i+team)%4,beardColor:[[.045,.032,.025],[.12,.065,.028],[.025,.022,.02],[.23,.12,.045]][(i+team*2)%4],bodyWidth:.94+((i*3+team)%5)*.035,captain:i===6,anim:0};
  });
  const keeper=roster[0];
- arr.push({x:0,z:team===0?-41.2:41.2,team,dir:team===0?0:Math.PI,gk:true,role:"GK",position:"TW",name:keeper[0],number:keeper[6]||1,overall:keeper[2],pace:keeper[3],shooting:keeper[4],passing:keeper[5],homeX:0,homeZ:team===0?-41.2:41.2,phase:13+team,heightScale:1.02,skinTone:(team+1)%5,hairColor:[.04,.03,.02],hairStyle:team+1,beardStyle:(team+1)%3,beardColor:[.04,.03,.02],bodyWidth:1.02,anim:0});
+ arr.push({x:0,z:team===0?-41.2:41.2,team,dir:team===0?0:Math.PI,gk:true,role:"GK",position:"TW",name:keeper[0],number:keeper[6]||1,overall:keeper[2],pace:keeper[3],shooting:keeper[4],passing:keeper[5],dribbling:playerSkillProfile(keeper,"gk").dribbling,defending:playerSkillProfile(keeper,"gk").defending,physical:playerSkillProfile(keeper,"gk").physical,homeX:0,homeZ:team===0?-41.2:41.2,phase:13+team,heightScale:1.02,skinTone:(team+1)%5,hairColor:[.04,.03,.02],hairStyle:team+1,beardStyle:(team+1)%3,beardColor:[.04,.03,.02],bodyWidth:1.02,anim:0});
  return arr;
 }
 let blue=makeTeam(0),red=makeTeam(1),user=blue.find(p=>p.user);
@@ -383,20 +441,31 @@ let setPiece=null,lastTouchTeam=0,fouls=[0,0],setPieceCooldown=0;
 let currentMode="menu",menuOpen=true,difficultyScale=1,penaltyAttempts=0,penaltyInFlight=false,penaltyFlightTimer=0,tournamentRound=0;
 let touchAxisX=0,touchAxisY=0;
 function pitchDistance(x1,z1,x2,z2){return Math.hypot((x2-x1)*WORLD_X,(z2-z1)*WORLD_Z);}
-function moveToward(p,tx,tz,speed,dt){const dx=(tx-p.x)*WORLD_X,dz=(tz-p.z)*WORLD_Z,d=Math.hypot(dx,dz);if(d>.12){const step=Math.min(d,speed*dt);p.x+=(dx/d*step)/WORLD_X;p.z+=(dz/d*step)/WORLD_Z;p.dir=Math.atan2(dx,dz);p.anim=clamp(step/(Math.max(.001,dt)*5.5),.12,1);}else p.anim=.03;return d;}
+// Pace and overall rating control animation cadence, while actual movement speed
+// controls whether the clip is in idle, walk or run mode.
+function statAnimationRate(p,movementSpeed=0){
+ const pace=clamp(Number(p.pace)||75,35,99),overall=clamp(Number(p.overall)||75,40,99);
+ const dribbling=clamp(Number(p.dribbling)||75,30,99),physical=clamp(Number(p.physical)||75,30,99);
+ const ratingRate=.66+pace*.0039+overall*.0010+dribbling*.00055+physical*.00035;
+ const activity=movementSpeed>6?1.12:movementSpeed>2?.98:.70;
+ return clamp(ratingRate*activity,.68,1.48);
+}
+function moveToward(p,tx,tz,speed,dt){const dx=(tx-p.x)*WORLD_X,dz=(tz-p.z)*WORLD_Z,d=Math.hypot(dx,dz);if(d>.12){const step=Math.min(d,speed*dt);p.x+=(dx/d*step)/WORLD_X;p.z+=(dz/d*step)/WORLD_Z;p.dir=Math.atan2(dx,dz);const actualSpeed=step/Math.max(.001,dt);p.anim=clamp(actualSpeed/5.5,.12,1);p.animRate=statAnimationRate(p,actualSpeed);}else{p.anim=.03;p.animRate=statAnimationRate(p,0);}return d;}
 function nearestFieldPlayer(team,x,z){let best=null,bd=Infinity;for(const p of team){if(p.gk)continue;const d=pitchDistance(p.x,p.z,x,z);if(d<bd){bd=d;best=p;}}return {player:best,distance:bd};}
-function resetFormations(){for(const p of [...blue,...red]){p.x=p.homeX;p.z=p.homeZ;p.anim=0;p.dir=p.team===0?0:Math.PI;}}
+function resetFormations(){for(const p of [...blue,...red]){p.x=p.homeX;p.z=p.homeZ;p.anim=0;p.animRate=statAnimationRate(p,0);p.dir=p.team===0?0:Math.PI;}}
 function resetBall(){ball={x:user.x,y:BALL_RADIUS+.01,z:user.z+BALL_CONTROL_OFFSET/WORLD_Z,vx:0,vy:0,vz:0};ballOwner=null;}
 const modeNames={kickoff:"ANSTOSS",career:"KARRIERE",tournament:"TURNIER",training:"TRAINING",penalty:"ELFMETER",skills:"SKILL-CHALLENGE"};
 const mainMenu=document.getElementById("main-menu"),modeLabel=document.getElementById("mode-label");
 const homeTeamSelect=document.getElementById("home-team-select"),awayTeamSelect=document.getElementById("away-team-select");
 function teamPreviewMarkup(team){
- const roster=team.players.slice(1).map(player=>player.slice());
- if(team===selectedTeams[0]&&selectedLegendRonaldo)roster[9]=["Cristiano Ronaldo","ST",99,94,99,88,7];
+ const fullRoster=team.players.map(player=>player.slice());
+ const roster=fullRoster.slice(1);
+ if(team===selectedTeams[0]&&selectedLegendRonaldo){roster[9]=["Cristiano Ronaldo","ST",99,94,99,88,7];fullRoster[10]=roster[9].slice();}
  const stars=roster.slice().sort((a,b)=>b[2]-a[2]).slice(0,3);
  const starHtml=stars.map(p=>`<div class="team-star-row"><span>${p[0]}</span><b>${p[2]}</b></div>`).join("");
- const crestText=(team.id==="barca"||team.id==="psg"||team.id==="bayern"||team.id==="liverpool"||team.id==="arsenal")?"#ffffff":"#101c29";
- return `<div class="team-preview-head"><div class="team-crest" style="--crest:${team.badge};color:${crestText}">${team.short}</div><div class="team-preview-title"><strong>${team.name}</strong><small>${team.formation} · ${team.style}</small></div><div class="team-ovr"><b>${team.rating}</b><small>OVR</small></div></div><div class="team-stars-label">TOP-SPIELER</div><div class="team-stars">${starHtml}</div>`;
+ const squadRows=fullRoster.map((p,i)=>{const s=playerSkillProfile(p,p[1]==="TW"?"gk":p[1]);return `<div class="squad-player-row"><span class="squad-number">${p[6]||[1,3,4,5,2,6,8,10,11,7,9][i]}</span><span class="squad-name">${p[0]}<small>${p[1]}</small></span><b>${p[2]}</b><span>${p[3]}</span><span>${p[4]}</span><span>${p[5]}</span><span>${s.dribbling}</span><span>${s.defending}</span><span>${s.physical}</span></div>`;}).join("");
+ const crestText=(team.id==="barca"||team.id==="psg"||team.id==="bayern"||team.id==="liverpool"||team.id==="arsenal"||team.id==="inter")?"#ffffff":"#101c29";
+ return `<div class="team-preview-head"><div class="team-crest" style="--crest:${team.badge};color:${crestText}">${team.short}</div><div class="team-preview-title"><strong>${team.name}</strong><small>${team.formation} · ${team.style}</small></div><div class="team-ovr"><b>${team.rating}</b><small>OVR</small></div></div><div class="team-stars-label">TOP-SPIELER</div><div class="team-stars">${starHtml}</div><details class="squad-details"><summary>ALLE 11 SPIELER & STATS</summary><div class="squad-table-head"><span>#</span><span>SPIELER</span><span>GES</span><span>TEM</span><span>SCH</span><span>PAS</span><span>DRI</span><span>DEF</span><span>PHY</span></div>${squadRows}</details>`;
 }
 function updateLegendCardState(){
  const card=document.getElementById("cr7-feature"),button=document.getElementById("cr7-toggle"),status=document.getElementById("cr7-status");
@@ -421,20 +490,22 @@ function updateMatchTeamLabels(){
  homeLabel.textContent=home.short;awayLabel.textContent=away.short;
  homeLabel.style.color=home.badge;awayLabel.style.color=away.badge;
  document.getElementById("playerName").textContent=`${user.name} · ${home.short}`;
- document.querySelector("#player-card .player-main small").textContent=`${user.position} · GES ${user.overall} · ${user.pace} TEMPO`;
+ document.querySelector("#player-card .player-main small").textContent=`${user.position} · ${home.formation} · #${user.number||10}`;
  document.querySelector("#player-card .player-avatar").textContent=String(user.number||10);
+ const stats={statOverall:user.overall,statPace:user.pace,statShoot:user.shooting,statPass:user.passing,statDribble:user.dribbling,statDefence:user.defending,statPhysical:user.physical};
+ for(const [id,value] of Object.entries(stats)){const el=document.getElementById(id);if(el)el.textContent=String(Math.round(value||0));}
 }
 function bindTeamPicker(){
  if(!homeTeamSelect||!awayTeamSelect)return;
  homeTeamSelect.addEventListener("change",()=>{
   const next=TEAM_CATALOG.find(t=>t.id===homeTeamSelect.value)||TEAM_CATALOG[0];selectedTeams[0]=next;
   if(selectedTeams[0].id===selectedTeams[1].id){selectedTeams[1]=TEAM_CATALOG[(TEAM_CATALOG.indexOf(next)+1)%TEAM_CATALOG.length];awayTeamSelect.value=selectedTeams[1].id;}
-  updateTeamPicker();updateMatchTeamLabels();
+  refreshTeams();resetFormations();resetBall();updateTeamPicker();updateMatchTeamLabels();
  });
  awayTeamSelect.addEventListener("change",()=>{
   const next=TEAM_CATALOG.find(t=>t.id===awayTeamSelect.value)||TEAM_CATALOG[1];selectedTeams[1]=next;
   if(selectedTeams[0].id===selectedTeams[1].id){selectedTeams[1]=TEAM_CATALOG[(TEAM_CATALOG.indexOf(next)+1)%TEAM_CATALOG.length];awayTeamSelect.value=selectedTeams[1].id;}
-  updateTeamPicker();updateMatchTeamLabels();
+  refreshTeams();resetFormations();resetBall();updateTeamPicker();updateMatchTeamLabels();
  });
  const cr7Button=document.getElementById("cr7-toggle");
  if(cr7Button)cr7Button.addEventListener("click",()=>{selectedLegendRonaldo=!selectedLegendRonaldo;refreshTeams();updateTeamPicker();updateMatchTeamLabels();});
@@ -648,7 +719,7 @@ function updateRedAI(dt){
    const facing=Math.atan2((targetX+dodgeX-carrier.x)*WORLD_X,(-39.5-carrier.z)*WORLD_Z);carrier.dir=facing;
    ball.x=carrier.x+Math.sin(carrier.dir)*BALL_CONTROL_OFFSET/WORLD_X;ball.z=carrier.z+Math.cos(carrier.dir)*BALL_CONTROL_OFFSET/WORLD_Z;ball.y=BALL_RADIUS+.01;ball.vx=ball.vy=ball.vz=0;
    // Teammates make forward runs and occupy passing lanes instead of standing in formation.
-   redOut.forEach(p=>{if(p===carrier)return;const lane=(p.homeX<0?-1:1);let tx,tz;if(p.role==="FWD"){tx=carrier.x+lane*5;tz=Math.max(-31,carrier.z-8);}else if(p.role==="MID"){tx=carrier.x+lane*8;tz=carrier.z-2;}else{tx=p.homeX*.72;tz=Math.max(9,carrier.z+9);}moveToward(p,tx,tz,3.3,dt);});
+   redOut.forEach(p=>{if(p===carrier)return;const lane=(p.homeX<0?-1:1);let tx,tz;if(p.role==="FWD"){tx=carrier.x+lane*5;tz=Math.max(-31,carrier.z-8);}else if(p.role==="MID"){tx=carrier.x+lane*8;tz=carrier.z-2;}else{tx=p.homeX*.72;tz=Math.max(9,carrier.z+9);}moveToward(p,tx,tz,2.45+(p.pace||75)*.012,dt);});
    aiActionCooldown-=dt;
    if(aiActionCooldown<=0){
      const goalDistance=pitchDistance(carrier.x,carrier.z,0,-42);
@@ -665,7 +736,7 @@ function updateRedAI(dt){
    const ordered=redOut.map(p=>({p,d:pitchDistance(p.x,p.z,target.x,target.z)})).sort((a,b)=>a.d-b.d);
    redOut.forEach((p,i)=>{
      if(i<2||(!ballOwner&&p===nearest.player))moveToward(p,target.x,target.z,(3.0+(p.pace||75)*.024)*difficultyScale,dt);
-     else{const tx=p.homeX+clamp(target.x*.10,-2.5,2.5),tz=clamp(p.homeZ+clamp((target.z-10)*.18,-5,5),-34,35);moveToward(p,tx,tz,2.5*difficultyScale,dt);}
+     else{const tx=p.homeX+clamp(target.x*.10,-2.5,2.5),tz=clamp(p.homeZ+clamp((target.z-10)*.18,-5,5),-34,35);moveToward(p,tx,tz,(2.0+(p.pace||75)*.0085)*difficultyScale,dt);}
    });
    if(ballOwner&&ballOwner.team===0&&aiStealCooldown<=0){
      const press=ordered[0];if(press&&press.d<1.5){
@@ -720,7 +791,7 @@ function update(dt){
  const inputX=horizontalInputAxis(keys),inputZ=(keys.w?1:0)-(keys.s?1:0)+touchAxisY,dx=inputX*WORLD_X,dz=inputZ*WORLD_Z,l=Math.hypot(dx,dz)||1;
  const moving=Math.hypot(inputX,inputZ)>.01,sprinting=!!keys.shift&&moving&&stamina>1,playerPace=(user.pace||75),baseSpeed=5.9+playerPace*.017+(user.overall||85)*.012,speed=sprinting?baseSpeed*1.48:baseSpeed;
  stamina=clamp(stamina+(sprinting?-25:12)*dt,0,100);staminaFill.style.width=stamina.toFixed(0)+"%";staminaValue.textContent=Math.round(stamina)+"%";staminaFill.style.background=stamina<22?"linear-gradient(90deg,#ff665f,#ffbd62)":"linear-gradient(90deg,#50e0a1,#c8f76a)";
- user.x=clamp(user.x+(dx/l*speed*dt)/WORLD_X,currentMode==="penalty"?-4/WORLD_X:-25.6,currentMode==="penalty"?4/WORLD_X:25.6);user.z=clamp(user.z+(dz/l*speed*dt)/WORLD_Z,currentMode==="penalty"?((MEGA_FIELD_L/2-13.2)/WORLD_Z):-(MEGA_FIELD_L/2-8)/WORLD_Z,currentMode==="penalty"?((MEGA_FIELD_L/2-10.2)/WORLD_Z):(MEGA_FIELD_L/2-8)/WORLD_Z);user.anim=moving?(sprinting?1:.72):.025;if(moving)user.dir=Math.atan2(dx,dz);
+ user.x=clamp(user.x+(dx/l*speed*dt)/WORLD_X,currentMode==="penalty"?-4/WORLD_X:-25.6,currentMode==="penalty"?4/WORLD_X:25.6);user.z=clamp(user.z+(dz/l*speed*dt)/WORLD_Z,currentMode==="penalty"?((MEGA_FIELD_L/2-13.2)/WORLD_Z):-(MEGA_FIELD_L/2-8)/WORLD_Z,currentMode==="penalty"?((MEGA_FIELD_L/2-10.2)/WORLD_Z):(MEGA_FIELD_L/2-8)/WORLD_Z);user.anim=moving?(sprinting?1:.72):.025;user.animRate=statAnimationRate(user,moving?(sprinting?speed*1.48:speed):0);if(moving)user.dir=Math.atan2(dx,dz);
  // The player can win a loose ball and keep close control while dribbling.
  if(!ballOwner&&ball.y<1.25&&pitchDistance(ball.x,ball.z,user.x,user.z)<1.5&&Math.hypot(ball.vx,ball.vz)<5){ballOwner=user;ball.vx=ball.vy=ball.vz=0;}
  if(ballOwner===user){lastTouchTeam=0;ball.x=user.x+Math.sin(user.dir)*BALL_CONTROL_OFFSET/WORLD_X;ball.z=user.z+Math.cos(user.dir)*BALL_CONTROL_OFFSET/WORLD_Z;ball.y=BALL_RADIUS+.01;ball.vx=ball.vy=ball.vz=0;}
@@ -773,9 +844,9 @@ let lastRender=0;function render(t){if(t-lastRender<33){requestAnimationFrame(re
  eye=cameraState.eye;target=cameraState.target;
  const visiblePlayers=[...blue,...red].filter(p=>currentMode!=="penalty"||p.user||p.gk).map(p=>({
   x:p.x,y:0,z:p.z,dir:p.dir||0,anim:p.anim||0,action:p.action||"",actionTimer:p.actionTimer||0,
-  team:p.team,teamColor:p.gk?C.gk:selectedTeams[p.team].colors.kit,
-  teamKit:p.gk?{kit:C.gk,trim:[1,.96,.72],shorts:[.08,.12,.17],socks:C.gk,number:[.05,.08,.12]}:selectedTeams[p.team].colors,
-  name:p.name||"Spieler",number:p.number||10,user:!!p.user,gk:!!p.gk,
+  team:p.team,teamColor:p.gk?C.gk:selectedTeams[p.team].colors.kit,pace:p.pace||75,overall:p.overall||75,animationRate:p.animRate||statAnimationRate(p,0),
+  teamKit:p.gk?{kit:C.gk,trim:[1,.96,.72],shorts:[.08,.12,.17],socks:C.gk,number:[.05,.08,.12]}:{...selectedTeams[p.team].colors,texture:selectedTeams[p.team].kitTexture},kitTexture:selectedTeams[p.team].kitTexture,
+  name:p.name||"Spieler",number:p.number||10,dribbling:p.dribbling||75,defending:p.defending||75,physical:p.physical||75,user:!!p.user,gk:!!p.gk,
   heightScale:p.heightScale||1,bodyWidth:p.bodyWidth||1,
   celebrating:!!(celebration&&celebration.team===p.team&&celebration.timer>0)
  }));

@@ -1,15 +1,25 @@
-# FC 28 ULTIMATE – Texture & Stadium Detail 1.6.0
+# FC 28 ULTIMATE – XL Pitch, Club Kits & Player Stats 1.8.0
 
-GitHub-Pages-fähiger, eigenständiger 3D-Fußball-Prototyp. Dieses Update enthält echte, verwendete hochauflösende Spieltexturen statt künstlicher Fülldaten.
+GitHub-Pages-fähiger 3D-Fußball-Prototyp. Dieses Update vergrößert die tatsächlich modellierte Spielfläche auf 160 × 105 Meter; die Kameraposition und der Kamera-Zoom bleiben gegenüber 1.6 unverändert.
 
-## Inhalt
-- 1280×1280 hochauflösende Rasen-Albedo mit feiner Grasstruktur und Mähstreifen.
-- 1024×1024 Stadion-Sitz-/Publikumsatlas für die Stadionmaterialien.
-- 1024×1024 Haut-Mikrodetail und 768×768 Trikot-Gewebestruktur.
-- Die vorhandenen fünf Materialtexturen werden direkt vom WebGL-Renderer geladen.
-- Mannschaften, Kader, Formationen, Steuerung und TV-Sichtlinien-Konfiguration bleiben gegenüber 1.5 unverändert.
+## Änderungen
+- Spielfeldfläche 160 × 105 m statt 105 × 68 m.
+- Torpositionen, Strafräume, Linien, Stadion, Spielerkonvertierung und Ballbewegung verwenden dieselben neuen Feldmaße.
+- Heim- und Auswärtsteam erhalten ihre ausgewählten Vereinsfarben für Trikot, Ärmel, Shorts, Stutzen und Rückennummern. Die Kit-Palette wird auch bei Teamwechseln live aktualisiert.
+- Lauf- und Sprint-Animationsgeschwindigkeit richtet sich pro Spieler nach Tempo und Gesamtbewertung. Die tatsächliche Laufgeschwindigkeit bleibt ebenfalls spielerabhängig.
+- Kameraeinstellungen wurden nicht vergrößert oder herausgezoomt.
+- Vorhandene Kader, Formationen, Spielmodi und PWA-Installation bleiben erhalten.
 
 ## Installation
-Alle Dateien und Ordner dieses Pakets in das GitHub-Repository kopieren und bestehende Dateien ersetzen. Danach `main` committen und die Seite mit `Cmd + Shift + R` neu laden.
+Alle Dateien und Ordner in das GitHub-Repository kopieren und bestehende Dateien ersetzen. Auf `main` committen und die Webseite mit `Cmd + Shift + R` neu laden.
 
-Offline-Cache: `fc28-ultimate-v1.6.0`.
+Offline-Cache: `fc28-ultimate-v1.8.0`.
+
+Hinweis: 160 × 105 m ist ein bewusst erweitertes Arcade-Spielfeld (größer als die üblichen Maße internationaler Spiele); die Spielfeldmarkierungen und Tore bleiben maßstäblich.
+
+## Update 1.8
+- Spielfeld auf 105 × 160 m erweitert (länger und breiter als der vorherige XL-Platz).
+- Spieler-Modelle in beiden Renderern auf 50 % skaliert; Ballmaß unverändert.
+- 20 zusätzliche Clubs mit benannten Fantasy-Kadern, teambezogenen Trikotfarben und eigenen Texturen.
+- Vollständige GES/TEM/SCH/PAS/DRI/DEF/PHY-Werte im Spieler-HUD und aufklappbare Kaderübersicht.
+- Animationsrate und Laufgeschwindigkeit berücksichtigen Spielerwerte.
